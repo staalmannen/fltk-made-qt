@@ -1,1 +1,86 @@
 # fltk-made-qt
+
+The genuine [FLTK](https://www.fltk.org) 1.3, unmodified, built on
+[motif-on-qt](https://github.com/staalmannen/motif-on-qt)'s Xlib, so FLTK
+programs compile as usual and run on Qt 6, without X11: on Wayland, on any
+platform Qt runs on, or headless.
+
+FLTK draws every widget itself with plain Xlib calls, so it looks exactly
+as it does on X11: the same toolkit, just without the X server. The sister
+projects take the other route for toolkits that hand widgets to the
+system: [gtk-made-qt](https://github.com/staalmannen/gtk-made-qt) for GTK
+and motif-on-qt for Motif and Athena;
+[fox-made-qt](https://github.com/staalmannen/fox-made-qt) does for FOX what
+this does for FLTK.
+
+## What is here
+
+- `fltk/` FLTK 1.3.11 exactly as released (Debian's
+  `fltk1.3_1.3.11.orig.tar.gz`, sha256 `92805abc…cdcb2811ac`): the libraries,
+  fluid (the interface designer), the test and demo programs, documentation
+- `CMakeLists.txt` builds it against an installed motif-on-qt with FLTK's
+  own configure and make, and runs the tests
+- `tests/` our checks; `tools/compare.sh` puts a program built here next to
+  the same program built against the real X11
+
+Gaps found in Xlib are fixed in motif-on-qt, never in `fltk/`.
+
+## Building
+
+motif-on-qt has to be installed first (by default in `/usr/local`; it puts
+its Xlib in `lib/motif-on-qt`, away from the system's). Then:
+
+```bash
+cmake -B build && cmake --build build -j8 && ctest --test-dir build
+```
+
+```bash
+sudo cmake --install build
+```
+
+`-DMOTIF_ON_QT_PREFIX=/opt/mq` points at another motif-on-qt install,
+`-DCMAKE_INSTALL_PREFIX` sets where FLTK goes. FLTK's own copies of libjpeg,
+libpng and zlib are used, so nothing else is needed.
+
+It installs, without touching a system FLTK:
+
+- `lib/fltk-made-qt/libfltk.a`, `libfltk_images.a`, `libfltk_forms.a` and
+  the bundled `libfltk_jpeg.a`, `libfltk_png.a`, `libfltk_z.a`
+- `lib/fltk-made-qt/bin/`: `fltk-config`, `fluid`
+- `include/fltk-made-qt/FL/`, `share/fltk-made-qt/` (manual pages, docs)
+
+## Building FLTK programs
+
+Use FLTK's own `fltk-config` from that directory, as with any FLTK:
+
+```bash
+CONFIG=/usr/local/lib/fltk-made-qt/bin/fltk-config
+```
+
+```bash
+g++ $($CONFIG --cxxflags) hello.cxx -o hello $($CONFIG --ldstaticflags --use-images)
+```
+
+The libraries are static only (motif-on-qt is a static library too), so
+programs need nothing of FLTK or X11 at run time: only Qt.
+
+## Running headless
+
+```bash
+QT_QPA_PLATFORM=offscreen MOTIFQT_SCRIPT="wait 1000; shot fluid.png; quit" fluid
+```
+
+`MOTIFQT_SCRIPT` is motif-on-qt's test script (see its docs/testing.md).
+
+## Not included
+
+- Xft (anti-aliased fonts through the X server), Xinerama, Xdbe, XFixes,
+  XCursor, XRender and OpenGL: they are X extensions, and FLTK is built
+  without them. Text uses core-font names, which motif-on-qt draws with
+  Qt's fonts.
+- FLTK 1.4 (its X11 backend needs the same treatment; not done yet).
+
+## Licence
+
+FLTK is LGPL 2 with exceptions that allow static linking (`fltk/COPYING`).
+Our files are LGPL 2.1 or later (`LICENSE.LGPL`).

@@ -1,0 +1,108 @@
+# fltk-made-qt: the genuine FLTK 1.3 (fltk/, unmodified) built on
+# motif-on-qt's Xlib, so FLTK programs run on Qt without X11.
+#
+#   cmake -B build && cmake --build build -j8 && ctest --test-dir build
+#
+# FLTK keeps its own autotools build, which builds in the source tree:
+# CMake copies the tree into the build directory (that also puts the
+# generated files' times in order, which a git checkout does not keep),
+# configures it against motif-on-qt and builds it. motif-on-qt must be
+# installed first (MOTIF_ON_QT_PREFIX, default /usr/local).
+cmake_minimum_required (VERSION 3.16)
+project (fltk-made-qt VERSION 1.3.11 LANGUAGES C CXX)
+
+include (ExternalProject)
+include (ProcessorCount)
+
+set (MOTIF_ON_QT_PREFIX "/usr/local" CACHE PATH "where motif-on-qt is installed")
+set (FMQ_LIBDIR "${CMAKE_INSTALL_PREFIX}/lib/fltk-made-qt" CACHE PATH
+     "libraries, fltk-config and fluid")
+set (FMQ_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/fltk-made-qt" CACHE PATH "FLTK headers (FL/)")
+
+# ---- motif-on-qt's Xlib, never the system one ----
+find_package (PkgConfig REQUIRED)
+set (ENV{PKG_CONFIG_PATH} "${MOTIF_ON_QT_PREFIX}/lib/motif-on-qt/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+pkg_check_modules (MQ_X11 REQUIRED x11)
+pkg_get_variable (MQ_LIBDIR x11 libdir)
+pkg_get_variable (MQ_INCLUDEDIR x11 includedir)
+if (NOT EXISTS "${MQ_LIBDIR}/libmotif-on-qt.a")
+  message (FATAL_ERROR "x11.pc is not motif-on-qt's (${MQ_LIBDIR}): install motif-on-qt "
+                       "or set MOTIF_ON_QT_PREFIX")
+endif ()
+message (STATUS "motif-on-qt Xlib: ${MQ_LIBDIR}")
+
+ProcessorCount (NCPU)
+if (NCPU EQUAL 0)
+  set (NCPU 4)
+endif ()
+
+set (FLTK_SRC "${CMAKE_BINARY_DIR}/fltk-src")
+
+# Static only (FLTK's default): a shared libfltk would carry its own copy
+# of the static motif-on-qt. X extensions and OpenGL are off: motif-on-qt
+# implements core Xlib. FLTK's bundled jpeg, png and zlib are used, so
+# programs need nothing but Qt at run time.
+set (FLTK_CONFIGURE
+  ./configure
+  "CPPFLAGS=-I${MQ_INCLUDEDIR}" "LDFLAGS=-L${MQ_LIBDIR}"
+  --x-includes=${MQ_INCLUDEDIR} --x-libraries=${MQ_LIBDIR}
+  --disable-xft --disable-xinerama --disable-xdbe --disable-xfixes
+  --disable-xcursor --disable-xrender --disable-gl
+  --enable-localjpeg --enable-localpng --enable-localzlib
+  --prefix=${CMAKE_INSTALL_PREFIX}
+  --libdir=${FMQ_LIBDIR} --bindir=${FMQ_LIBDIR}/bin
+  --includedir=${FMQ_INCLUDEDIR}
+  --datarootdir=${CMAKE_INSTALL_PREFIX}/share/fltk-made-qt
+  --mandir=${CMAKE_INSTALL_PREFIX}/share/fltk-made-qt/man)
+
+ExternalProject_Add (fltk
+  DOWNLOAD_COMMAND ""
+  SOURCE_DIR "${FLTK_SRC}"
+  BUILD_IN_SOURCE 1
+  CONFIGURE_COMMAND
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fltk -DDST=${FLTK_SRC}
+                     -P ${CMAKE_SOURCE_DIR}/cmake/copy-autotools-tree.cmake
+    COMMAND ${FLTK_CONFIGURE}
+  BUILD_COMMAND make -j${NCPU}
+  INSTALL_COMMAND ""
+  BUILD_ALWAYS 1
+  LOG_CONFIGURE 1)
+
+# "cmake --install build" runs FLTK's own make install (DESTDIR honoured)
+install (CODE "execute_process (COMMAND make install \"DESTDIR=\$ENV{DESTDIR}\" WORKING_DIRECTORY \"${FLTK_SRC}\" RESULT_VARIABLE rc)
+               if (rc)
+                 message (FATAL_ERROR \"make install failed\")
+               endif ()")
+
+# ---- tests ----
+enable_testing ()
+set (FLTK_LIBS "${FLTK_SRC}/lib/libfltk_images.a" "${FLTK_SRC}/lib/libfltk_png.a"
+     "${FLTK_SRC}/lib/libfltk_jpeg.a" "${FLTK_SRC}/lib/libfltk_z.a" "${FLTK_SRC}/lib/libfltk.a"
+     -L${MQ_LIBDIR} -lX11 -lXext pthread dl m)
+
+add_executable (drawing tests/drawing.cxx)
+add_dependencies (drawing fltk)
+target_include_directories (drawing PRIVATE "${FLTK_SRC}")
+target_link_libraries (drawing PRIVATE ${FLTK_LIBS})
+add_test (NAME drawing COMMAND drawing)
+set_tests_properties (drawing PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+
+# fluid and FLTK's test programs start, draw and quit headless
+set (SMOKE fluid/fluid)
+foreach (t adjuster animated arc ask bitmap blocks boxtype browser button buttons
+           checkers clock colbrowser color_chooser cursor curve demo device doublebuffer
+           editor fast_slow file_chooser fonts forms hello help icon iconize image
+           inactive input input_choice keyboard label line_style list_visuals mandelbrot
+           menubar message minimum native-filechooser navigation offscreen output
+           overlay pack pixmap pixmap_browser preferences radio resize resizebox
+           rotated_text scroll subwindow sudoku symbols table tabs threads tile
+           tiled_image tree twowin unittests utf8 valuators windowfocus)
+  list (APPEND SMOKE test/${t})
+endforeach ()
+file (MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test-home")
+foreach (p ${SMOKE})
+  get_filename_component (n "${p}" NAME)
+  add_test (NAME smoke_${n} COMMAND "${FLTK_SRC}/${p}" WORKING_DIRECTORY "${FLTK_SRC}/test")
+  set_tests_properties (smoke_${n} PROPERTIES TIMEOUT 30
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HOME=${CMAKE_BINARY_DIR}/test-home;MOTIFQT_SCRIPT=wait 1000\\;quit")
+endforeach ()

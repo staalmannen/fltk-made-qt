@@ -1,0 +1,45 @@
+# FLTK made Qt (fltk-made-qt)
+
+The genuine FLTK 1.3 (`fltk/`, unmodified) built on motif-on-qt's Xlib, so
+FLTK programs run on Qt 6 without X11. FLTK draws its own widgets with core
+Xlib, so this repository holds the build, tests and comparison; the Xlib
+itself lives in motif-on-qt.
+
+## Commands
+
+```bash
+cmake -B build && cmake --build build -j8 && ctest --test-dir build
+```
+
+motif-on-qt must be installed first (`MOTIF_ON_QT_PREFIX`, default
+/usr/local). Headless runs: `QT_QPA_PLATFORM=offscreen MOTIFQT_SCRIPT="wait
+1000; shot x.png; quit" build/fltk-src/test/tree`. Side by side with the
+real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
+
+## Layout
+
+- `fltk/` FLTK 1.3.11 as released; never edit it
+- `CMakeLists.txt` copies `fltk/` to `build/fltk-src` (FLTK builds in its
+  tree), runs FLTK's configure (static, X extensions and OpenGL off,
+  bundled jpeg/png/zlib) and make; `cmake --install` runs make install
+- `cmake/copy-autotools-tree.cmake` the copy, with generated files' times
+  put in order (git does not keep them; make would rerun autoconf)
+- `tests/drawing.cxx` our check through FLTK's API; smoke tests run fluid
+  and FLTK's test programs headless
+- `tools/compare.sh` real X11 build vs ours
+
+## Conventions
+
+- Fix gaps in motif-on-qt's Xlib (`src/xlib.cpp`, `src/xt_events.cpp`,
+  `src/xconn.cpp`), with a check in its `tests/xlib.c`; never patch `fltk/`
+- After a motif-on-qt change: install it, delete the binaries in
+  `build/fltk-src/test` and `fluid` (make does not track the installed
+  library) and rebuild
+- Verify against real FLTK: `tools/compare.sh`, screenshots side by side
+- Commits end with the session attribution trailers; no model names in
+  commits; push to `main`
+
+## More
+
+- docs/lessons.md - pitfalls found the hard way
+- motif-on-qt's docs/testing.md - `MOTIFQT_SCRIPT` commands

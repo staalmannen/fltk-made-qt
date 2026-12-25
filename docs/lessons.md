@@ -1,0 +1,39 @@
+# Lessons
+
+## Building
+
+- Static only (FLTK's default). A shared libfltk would link its own copy
+  of the static motif-on-qt, the program a second one.
+- Configure without every X extension (Xft, Xinerama, Xdbe, XFixes,
+  XCursor, XRender) and without OpenGL: those are the real client
+  libraries, which would talk to an X server with motif-on-qt's Display.
+- FLTK 1.3 `dlopen`s libXrandr whenever dlopen exists, whatever configure
+  said, and calls it with our Display: a crash. motif-on-qt's `dlopen`
+  refuses X client libraries to the program.
+- FLTK builds in its source tree, and its Makefile reruns autoconf when
+  configure.ac looks newer than configure (as in a git checkout). The build
+  copies the tree and sets the generated files' times in order.
+- make does not know about the installed motif-on-qt: after changing it,
+  delete the FLTK binaries so they are linked again.
+
+## Xlib gaps FLTK found (fixed in motif-on-qt)
+
+- `XTextExtents16`, `XQueryTextExtents`, `XDrawImageString16`,
+  `XDrawText16`, `XQLength`, `XGetSubImage`.
+- `XListFonts` must list real XLFD names with sizes; FLTK picks a size from
+  the list and got the smallest from an echoed pattern.
+- FLTK walks Xlib's private region struct (`numRects`, `rects`) to draw
+  masked pixmaps rectangle by rectangle (Fl_Tree's expanders).
+- A new GC fills arcs as pie slices, not chords (rounded plastic boxes).
+- `fl_draw_image` fills in an `XImage` itself, without `XInitImage`.
+- FLTK's built-in pixmaps are static objects that free X resources at
+  exit, after function-local static tables would have been destroyed.
+- Enter events must carry the pointer's root position: FLTK puts its
+  tooltips there.
+
+## Comparing with real FLTK
+
+- Xvfb has only 75 dpi bitmap fonts; ours are Qt's scalable fonts at the
+  same pixel size, a little heavier and sometimes a pixel taller.
+- Offscreen, a window counts as active, so a widget may show its keyboard
+  focus box where the Xvfb run (no window manager) shows none.
