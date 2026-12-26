@@ -27,6 +27,9 @@
 #include <FL/x.H>
 // fltk-made-qt: menus run as Qt's (motif-on-qt's include/mq_menus.h)
 #include <mq_menus.h>
+#include <FL/Fl_Multi_Label.H>
+#include <FL/Fl_Pixmap.H>
+#include <FL/Fl_Image.H>
 #include <vector>
 #include <string>
 #include <FL/Fl_Menu_.H>
@@ -841,6 +844,44 @@ int menuwindow::early_hide_handle(int e) {
   <P>The title and menubar arguments are used
   internally by the Fl_Menu_Bar widget.
 */
+// fltk-made-qt: an item's text and image: plain labels, image labels
+// (Fl_Menu_Item::image) and multi-labels (image and text)
+static void fmq_label_parts(const char *l, int type, std::string& text, Fl_Image*& img) {
+  if (!l) return;
+  if (type == _FL_IMAGE_LABEL) { if (!img) img = (Fl_Image*)l; }
+  else if (type == _FL_MULTI_LABEL) {
+    const Fl_Multi_Label *ml = (const Fl_Multi_Label*)l;
+    fmq_label_parts(ml->labela, ml->typea, text, img);
+    fmq_label_parts(ml->labelb, ml->typeb, text, img);
+  } else text += l;
+}
+
+static void fmq_set_icon(MqMenu *qm, int id, Fl_Image *img) {
+  if (!img || img->w() <= 0 || img->h() <= 0) return;
+  Fl_RGB_Image *rgb = dynamic_cast<Fl_RGB_Image*>(img);
+  Fl_RGB_Image *made = 0;
+  if (!rgb) {
+    Fl_Pixmap *pm = dynamic_cast<Fl_Pixmap*>(img);
+    if (!pm) return;
+    rgb = made = new Fl_RGB_Image(pm);
+  }
+  int w = rgb->w(), h = rgb->h(), d = rgb->d(), ld = rgb->ld() ? rgb->ld() : w * d;
+  const uchar *px = rgb->count() ? (const uchar*)rgb->data()[0] : 0;
+  if (px && d >= 1) {
+    std::vector<unsigned int> argb((size_t)w * h);
+    for (int y = 0; y < h; y++)
+      for (int x = 0; x < w; x++) {
+        const uchar *p = px + y * ld + x * d;
+        unsigned r, g, b, a = 255;
+        if (d >= 3) { r = p[0]; g = p[1]; b = p[2]; if (d == 4) a = p[3]; }
+        else { r = g = b = p[0]; if (d == 2) a = p[1]; }
+        argb[(size_t)y * w + x] = (a << 24) | (r << 16) | (g << 8) | b;
+      }
+    mq_menu_set_icon(qm, id, &argb[0], w, h);
+  }
+  delete made;
+}
+
 // fltk-made-qt: Qt's menus. Items get ids by their place in `items`.
 static void fmq_add_items(MqMenu *qm, const Fl_Menu_Item *m, std::vector<const Fl_Menu_Item*>& items) {
   for (m = m ? m->first() : 0; m && m->text; m = m->next()) {
@@ -848,13 +889,18 @@ static void fmq_add_items(MqMenu *qm, const Fl_Menu_Item *m, std::vector<const F
     if (!m->active()) fl |= MQ_MENU_DISABLED;
     if (m->submenu()) {
       const Fl_Menu_Item *sub = (m->flags & FL_SUBMENU_POINTER) ? (const Fl_Menu_Item*)m->user_data() : m + 1;
-      fmq_add_items(mq_menu_add_submenu(qm, m->label(), fl), sub, items);
+      std::string text; Fl_Image *img = 0;
+      fmq_label_parts(m->label(), m->labeltype_, text, img);
+      fmq_add_items(mq_menu_add_submenu(qm, text.c_str(), fl), sub, items);
     } else {
       if (m->flags & FL_MENU_RADIO) fl |= MQ_MENU_RADIO;
       else if (m->flags & FL_MENU_TOGGLE) fl |= MQ_MENU_CHECK;
       if (m->value()) fl |= MQ_MENU_CHECKED;
       const char *sc = m->shortcut_ ? fl_shortcut_label(m->shortcut_) : 0;
-      mq_menu_add_item(qm, m->label(), sc && *sc ? sc : 0, fl, (int)items.size());
+      std::string text; Fl_Image *img = 0;
+      fmq_label_parts(m->label(), m->labeltype_, text, img);
+      mq_menu_add_item(qm, text.c_str(), sc && *sc ? sc : 0, fl, (int)items.size());
+      fmq_set_icon(qm, (int)items.size(), img);
       items.push_back(m);
     }
     if (m->flags & FL_MENU_DIVIDER) mq_menu_add_separator(qm);

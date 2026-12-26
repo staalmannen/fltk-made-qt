@@ -55,8 +55,9 @@ copy at build time), without touching `fltk/` or the programs:
   text, check and radio items, dividers, inactive items and submenus.
   Moving across the menu bar, or Left and Right, opens the next title's
   menu. The choice is handed back to FLTK, which runs the callbacks and
-  toggles items as before. Images and custom label types in items are not
-  shown; the menu bar itself is still drawn by FLTK.
+  toggles items as before. Item images (`Fl_Menu_Item::image`, multi
+  labels with an image) show as icons; custom label types show as plain
+  text. The menu bar itself is still drawn by FLTK.
   `MOTIFQT_TOOLKIT_MENUS=1` brings FLTK's own menus back at run time.
 - **Tooltips**: shown as Qt's tooltips (`qt/src/Fl_Tooltip.cxx`), with
   FLTK's own timing (`Fl_Tooltip::delay` and friends) deciding when.
