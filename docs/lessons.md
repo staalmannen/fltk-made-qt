@@ -14,7 +14,9 @@
   configure.ac looks newer than configure (as in a git checkout). The build
   copies the tree and sets the generated files' times in order.
 - make does not know about the installed motif-on-qt: after changing it,
-  delete the FLTK binaries so they are linked again.
+  delete the FLTK binaries so they are linked again. Deleting fluid too
+  makes a parallel make regenerate the test programs' `*_ui.h` while fluid
+  is being linked; build a second time if one fails to compile.
 
 ## Xlib gaps FLTK found (fixed in motif-on-qt)
 
