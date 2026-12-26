@@ -921,6 +921,15 @@ static const Fl_Menu_Item *fmq_run(const Fl_Menu_Item *menu, int x, int y, int m
   return r >= 0 && r < (int)items.size() ? items[r] : 0;
 }
 
+// fltk-made-qt: the menu bar title whose Qt menu is open (Fl_Menu_Bar.cxx
+// draws it highlighted; FLTK does not repaint while the Qt menu runs, so
+// the bar is drawn before)
+const Fl_Menu_Item *fmq_menubar_open = 0;
+static void fmq_show_open_title(const Fl_Menu_Item *t) {
+  fmq_menubar_open = t;
+  if (button) { ((Fl_Widget *)button)->redraw(); Fl::flush(); }
+}
+
 static const Fl_Menu_Item *fmq_qt_pulldown(const Fl_Menu_Item *menu, int X, int Y, int W, int H,
                                            const Fl_Menu_Item *initial, const Fl_Menu_Item *t, int menubar) {
   int r;
@@ -953,6 +962,7 @@ static const Fl_Menu_Item *fmq_qt_pulldown(const Fl_Menu_Item *menu, int X, int 
     const Fl_Menu_Item *tm = titles[cur];
     if (!tm->submenu()) return tm->active() ? tm : 0;   // a plain item on the bar
     const Fl_Menu_Item *sub = (tm->flags & FL_SUBMENU_POINTER) ? (const Fl_Menu_Item*)tm->user_data() : tm + 1;
+    fmq_show_open_title(tm);
     const Fl_Menu_Item *m = fmq_run(sub, zones[cur].x, Y + H, 0, 0, 0, &zones[0], (int)zones.size(), cur, &r);
     if (m) return m;
     int n = (int)titles.size();
@@ -988,6 +998,10 @@ const Fl_Menu_Item* Fl_Menu_Item::pulldown(
   // fltk-made-qt: Qt's menu in place of FLTK's menu windows
   if (mq_use_qt_menus()) {
     const Fl_Menu_Item *m = fmq_qt_pulldown(this, X, Y, W, H, initial_item, t, menubar);
+    if (menubar && fmq_menubar_open) {
+      fmq_menubar_open = 0;
+      if (!(pbutton && wp.deleted()) && button) ((Fl_Widget *)button)->redraw();
+    }
     if (pbutton && wp.deleted()) return NULL;
     return m;
   }

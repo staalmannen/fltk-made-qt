@@ -32,7 +32,9 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   Fl_get_system_colors.cxx draws the default scheme's boxes with Qt's style,
   Fl_Light_Button.cxx its check/radio indicators, Fl_Scrollbar.cxx its scroll bars,
   Fl_Slider.cxx sliders, Fl_Choice.cxx Fl_Choice as a combo box, Fl_Tabs.cxx
-  and Fl_Progress.cxx tabs and progress bars. Start each
+  and Fl_Progress.cxx tabs and progress bars, Fl_Menu_Bar.cxx the menu bar
+  (with Fl_Menu.cxx's fmq_menubar_open), Fl_Menu_Button/Fl_Counter.cxx
+  their arrows. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,
