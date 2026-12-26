@@ -72,8 +72,11 @@ copy at build time), without touching `fltk/` or the programs:
   down boxes radio indicators. Check and round buttons draw Qt's check
   box and radio indicators, checked or not (`qt/src/Fl_Light_Button.cxx`),
   and scroll bars are Qt's, with the thumb where FLTK has it
-  (`qt/src/Fl_Scrollbar.cxx`). Colours a program sets on a widget are
-  kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
+  (`qt/src/Fl_Scrollbar.cxx`). Plain and "nice" sliders (also in
+  Fl_Value_Slider) are Qt's, the handle where FLTK has it
+  (`qt/src/Fl_Slider.cxx`); fill sliders stay FLTK's. Fl_Choice is Qt's
+  combo box (`qt/src/Fl_Choice.cxx`). Colours a program sets on a widget
+  are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
   back.
 
