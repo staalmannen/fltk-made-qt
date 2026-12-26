@@ -25,6 +25,25 @@ this does for FLTK.
 
 Gaps found in Xlib are fixed in motif-on-qt, never in `fltk/`.
 
+## Qt's dialogs
+
+FLTK draws its widgets itself, so programs keep FLTK's look. Pieces of it
+can be swapped for Qt's, one source file at a time (`qt/`, laid over the
+copy at build time), without touching `fltk/` or the programs:
+
+- **File choosers**: `Fl_Native_File_Chooser`, `fl_file_chooser()` and
+  `fl_dir_chooser()` run Qt's file dialog (through motif-on-qt's
+  `mq_file_dialog`). FLTK already hands its native chooser to GTK's dialog
+  when it finds GTK at run time; `qt/src/Fl_Native_File_Chooser_GTK.cxx`
+  is that hand-off with Qt's dialog in GTK's place, and
+  `qt/src/fl_file_dir.cxx` adds the same in front of FLTK's own chooser.
+  Filters (`*.{cxx,h}` braces included), the chosen filter, presets,
+  `SAVEAS_CONFIRM`, `USE_FILTER_EXT` and fluid's "Use Image" button text
+  carry over. fluid's Open, Save As and image choosers use it.
+  `MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own chooser back at run time,
+  `-DFMQ_QT_DIALOGS=OFF` at build time. Programs that create an
+  `Fl_File_Chooser` themselves keep FLTK's.
+
 ## Building
 
 motif-on-qt has to be installed first (by default in `/usr/local`; it puts

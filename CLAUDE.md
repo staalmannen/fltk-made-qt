@@ -24,6 +24,12 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   bundled jpeg/png/zlib) and make; `cmake --install` runs make install
 - `cmake/copy-autotools-tree.cmake` the copy, with generated files' times
   put in order (git does not keep them; make would rerun autoconf)
+- `qt/` our replacements of single FLTK source files, laid over the copy
+  before every build (`cmake/overlay.cmake`; `-DFMQ_QT_DIALOGS=OFF` puts
+  the originals back): Qt's file dialog for FLTK's choosers. Start each
+  from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
+  is ours (make does not track it: delete the .o files after changing it)
+- `tests/filechooser.cxx` FLTK's chooser API answered in Qt's dialog
 - `tests/drawing.cxx` our check through FLTK's API; smoke tests run fluid
   and FLTK's test programs headless
 - `tools/compare.sh` real X11 build vs ours
@@ -31,7 +37,8 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
 ## Conventions
 
 - Fix gaps in motif-on-qt's Xlib (`src/xlib.cpp`, `src/xt_events.cpp`,
-  `src/xconn.cpp`), with a check in its `tests/xlib.c`; never patch `fltk/`
+  `src/xconn.cpp`), with a check in its `tests/xlib.c`; never patch
+  `fltk/` (replace a whole file in `qt/` to put Qt underneath FLTK)
 - After a motif-on-qt change: install it, delete the binaries in
   `build/fltk-src/test` and `fluid` (make does not track the installed
   library) and rebuild

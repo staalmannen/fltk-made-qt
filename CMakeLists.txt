@@ -38,6 +38,12 @@ endif ()
 
 set (FLTK_SRC "${CMAKE_BINARY_DIR}/fltk-src")
 
+# qt/ holds our versions of a few FLTK source files, laid over the copy:
+# Fl_Native_File_Chooser and fl_file_chooser() run Qt's file dialog
+# (motif-on-qt's mq_file_dialog). MOTIFQT_TOOLKIT_DIALOGS=1 brings FLTK's
+# own back at run time.
+option (FMQ_QT_DIALOGS "Qt's file dialog for FLTK's file choosers" ON)
+
 # Static only (FLTK's default): a shared libfltk would carry its own copy
 # of the static motif-on-qt. X extensions and OpenGL are off: motif-on-qt
 # implements core Xlib. FLTK's bundled jpeg, png and zlib are used, so
@@ -63,7 +69,11 @@ ExternalProject_Add (fltk
     ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fltk -DDST=${FLTK_SRC}
                      -P ${CMAKE_SOURCE_DIR}/cmake/copy-autotools-tree.cmake
     COMMAND ${FLTK_CONFIGURE}
-  BUILD_COMMAND make -j${NCPU}
+  BUILD_COMMAND
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fltk -DDST=${FLTK_SRC}
+                     -DOVERLAY=${CMAKE_SOURCE_DIR}/qt -DUSE_OVERLAY=${FMQ_QT_DIALOGS}
+                     -P ${CMAKE_SOURCE_DIR}/cmake/overlay.cmake
+    COMMAND make -j${NCPU}
   INSTALL_COMMAND ""
   BUILD_ALWAYS 1
   LOG_CONFIGURE 1)
@@ -86,6 +96,19 @@ target_include_directories (drawing PRIVATE "${FLTK_SRC}")
 target_link_libraries (drawing PRIVATE ${FLTK_LIBS})
 add_test (NAME drawing COMMAND drawing)
 set_tests_properties (drawing PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+
+if (FMQ_QT_DIALOGS)
+  add_executable (filechooser tests/filechooser.cxx)
+  add_dependencies (filechooser fltk)
+  target_include_directories (filechooser PRIVATE "${FLTK_SRC}")
+  target_link_libraries (filechooser PRIVATE ${FLTK_LIBS})
+  set (FC_DIR "${CMAKE_BINARY_DIR}/filechooser-dir")
+  file (MAKE_DIRECTORY "${FC_DIR}/sub")
+  file (TOUCH "${FC_DIR}/a.txt" "${FC_DIR}/b.txt")
+  add_test (NAME filechooser COMMAND filechooser "${FC_DIR}")
+  set_tests_properties (filechooser PROPERTIES TIMEOUT 60 ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;file a.txt\\;wait 500\\;file \"a.txt\" \"b.txt\"\\;wait 500\\;file notes\\;wait 500\\;file sub\\;wait 500\\;file\\;wait 500\\;file b.txt\\;wait 500\\;file a.txt\\;wait 500\\;file sub")
+endif ()
 
 # fluid and FLTK's test programs start, draw and quit headless
 set (SMOKE fluid/fluid)
