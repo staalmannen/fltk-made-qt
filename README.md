@@ -81,7 +81,8 @@ copy at build time), without touching `fltk/` or the programs:
   Qt's group box frame. The menu bar is Qt's, with the title whose menu
   is open highlighted (`qt/src/Fl_Menu_Bar.cxx`); menu buttons and
   counters show Qt's arrows (`qt/src/Fl_Menu_Button.cxx`,
-  `qt/src/Fl_Counter.cxx`). Fl_Spinner stays FLTK's (it is all in a
+  `qt/src/Fl_Counter.cxx`), and the keyboard focus is Qt's focus frame,
+  not a dotted box (`qt/src/Fl_Widget.cxx`). Fl_Spinner stays FLTK's (it is all in a
   header programs compile). Colours a program sets on a widget are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
   back.

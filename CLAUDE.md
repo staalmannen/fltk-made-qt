@@ -34,7 +34,7 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   Fl_Slider.cxx sliders, Fl_Choice.cxx Fl_Choice as a combo box, Fl_Tabs.cxx
   and Fl_Progress.cxx tabs and progress bars, Fl_Menu_Bar.cxx the menu bar
   (with Fl_Menu.cxx's fmq_menubar_open), Fl_Menu_Button/Fl_Counter.cxx
-  their arrows. Start each
+  their arrows, Fl_Widget.cxx the focus frame. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,
