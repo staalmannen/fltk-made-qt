@@ -49,6 +49,16 @@ copy at build time), without touching `fltk/` or the programs:
   (`qt/src/Fl_Color_Chooser.cxx`); the `Fl_Color_Chooser` widget stays
   FLTK's.
 
+- **Menus**: menu bars, `Fl_Choice`, `Fl_Menu_Button` and popups run as
+  Qt menus (`qt/src/Fl_Menu.cxx`, at `Fl_Menu_Item::pulldown`, which every
+  FLTK menu goes through): FLTK's labels with their `&` mnemonics, shortcut
+  text, check and radio items, dividers, inactive items and submenus.
+  Moving across the menu bar, or Left and Right, opens the next title's
+  menu. The choice is handed back to FLTK, which runs the callbacks and
+  toggles items as before. Images and custom label types in items are not
+  shown; the menu bar itself is still drawn by FLTK.
+  `MOTIFQT_TOOLKIT_MENUS=1` brings FLTK's own menus back at run time.
+
 `MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own dialogs back at run time,
 `-DFMQ_QT_DIALOGS=OFF` at build time.
 

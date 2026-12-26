@@ -115,6 +115,13 @@ if (FMQ_QT_DIALOGS)
   add_test (NAME dialogs COMMAND dialogs)
   set_tests_properties (dialogs PROPERTIES TIMEOUT 60 ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;dialog don't save\\;wait 400\\;dialog yes\\;wait 400\\;dialog\\;wait 400\\;dialog\\;wait 400\\;dialog close\\;wait 400\\;dialog close\\;wait 400\\;dialog Grace Hopper\\;wait 400\\;dialog\\;wait 400\\;dialog #123456\\;wait 400\\;dialog")
+  add_executable (menus tests/menus.cxx)
+  add_dependencies (menus fltk)
+  target_include_directories (menus PRIVATE "${FLTK_SRC}")
+  target_link_libraries (menus PRIVATE ${FLTK_LIBS})
+  add_test (NAME menus COMMAND menus)
+  set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\;popup Recent/a.txt\;wait 400\;key Right\;wait 300\;popup wrap\;wait 400\;key Right\;wait 300\;popup right\;wait 400\;popup large\;wait 400\;popup paste\;wait 400\;popup")
 endif ()
 
 # fluid and FLTK's test programs start, draw and quit headless
