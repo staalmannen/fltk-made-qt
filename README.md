@@ -75,8 +75,10 @@ copy at build time), without touching `fltk/` or the programs:
   (`qt/src/Fl_Scrollbar.cxx`). Plain and "nice" sliders (also in
   Fl_Value_Slider) are Qt's, the handle where FLTK has it
   (`qt/src/Fl_Slider.cxx`); fill sliders stay FLTK's. Fl_Choice is Qt's
-  combo box (`qt/src/Fl_Choice.cxx`). Colours a program sets on a widget
-  are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
+  combo box (`qt/src/Fl_Choice.cxx`). Tabs and their pane are Qt's, with
+  FLTK's labels (`qt/src/Fl_Tabs.cxx`), progress bars too
+  (`qt/src/Fl_Progress.cxx`), and engraved and embossed frames become
+  Qt's group box frame. Colours a program sets on a widget are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
   back.
 

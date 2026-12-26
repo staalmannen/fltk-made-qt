@@ -82,7 +82,17 @@ static void fmq_round_down_box(int x, int y, int w, int h, Fl_Color c) {
 static void fmq_up_frame(int x, int y, int w, int h, Fl_Color c) { fmq_box(x, y, w, h, c, MQ_STYLE_FRAME, MQ_STYLE_RAISED); }
 static void fmq_down_frame(int x, int y, int w, int h, Fl_Color c) { fmq_box(x, y, w, h, c, MQ_STYLE_FRAME, MQ_STYLE_SUNKEN); }
 
+static void fmq_group_frame(int x, int y, int w, int h, Fl_Color c) { fmq_box(x, y, w, h, c, MQ_STYLE_GROUP_FRAME, 0); }
+static void fmq_group_box(int x, int y, int w, int h, Fl_Color c) {
+  fmq_box(x, y, w, h, c, MQ_STYLE_PANEL, 0);
+  fmq_box(x, y, w, h, c, MQ_STYLE_GROUP_FRAME, 0);
+}
+
 static void fmq_qt_boxtypes() {
+  Fl::set_boxtype(FL_ENGRAVED_FRAME,  fmq_group_frame, 2, 2, 4, 4);
+  Fl::set_boxtype(FL_EMBOSSED_FRAME,  fmq_group_frame, 2, 2, 4, 4);
+  Fl::set_boxtype(FL_ENGRAVED_BOX,    fmq_group_box, 2, 2, 4, 4);
+  Fl::set_boxtype(FL_EMBOSSED_BOX,    fmq_group_box, 2, 2, 4, 4);
   Fl::set_boxtype(FL_UP_FRAME,        fmq_up_frame, 2, 2, 4, 4);
   Fl::set_boxtype(FL_DOWN_FRAME,      fmq_down_frame, 2, 2, 4, 4);
   Fl::set_boxtype(FL_THIN_UP_FRAME,   fmq_up_frame, 1, 1, 2, 2);
