@@ -26,10 +26,12 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   put in order (git does not keep them; make would rerun autoconf)
 - `qt/` our replacements of single FLTK source files, laid over the copy
   before every build (`cmake/overlay.cmake`; `-DFMQ_QT_DIALOGS=OFF` puts
-  the originals back): Qt's file dialog for FLTK's choosers. Start each
+  the originals back): Qt's file, message, input and colour dialogs for
+  FLTK's choosers and fl_ask.cxx's common dialogs. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
-- `tests/filechooser.cxx` FLTK's chooser API answered in Qt's dialog
+- `tests/filechooser.cxx`, `tests/dialogs.cxx` FLTK's dialog API answered
+  in Qt's dialogs
 - `tests/drawing.cxx` our check through FLTK's API; smoke tests run fluid
   and FLTK's test programs headless
 - `tools/compare.sh` real X11 build vs ours

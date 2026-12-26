@@ -40,9 +40,17 @@ copy at build time), without touching `fltk/` or the programs:
   Filters (`*.{cxx,h}` braces included), the chosen filter, presets,
   `SAVEAS_CONFIRM`, `USE_FILTER_EXT` and fluid's "Use Image" button text
   carry over. fluid's Open, Save As and image choosers use it.
-  `MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own chooser back at run time,
-  `-DFMQ_QT_DIALOGS=OFF` at build time. Programs that create an
-  `Fl_File_Chooser` themselves keep FLTK's.
+  Programs that create an `Fl_File_Chooser` themselves keep FLTK's.
+- **Common dialogs**: `fl_message`, `fl_alert`, `fl_ask`, `fl_choice`
+  (and `fl_choice_n`, Escape told apart), `fl_input` and `fl_password` run
+  as Qt's message box and input dialog (`qt/src/fl_ask.cxx`), with FLTK's
+  buttons in FLTK's order, its default button and `fl_message_title`.
+- **Colour**: `fl_color_chooser()` runs Qt's colour dialog
+  (`qt/src/Fl_Color_Chooser.cxx`); the `Fl_Color_Chooser` widget stays
+  FLTK's.
+
+`MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own dialogs back at run time,
+`-DFMQ_QT_DIALOGS=OFF` at build time.
 
 ## Building
 
