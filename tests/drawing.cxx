@@ -66,9 +66,11 @@ int main ()
   CHECK (is (61, 60, 0, 255, 0));
   CHECK (is (60, 61, 0, 0, 255));
 
-  /* text: a 14-pixel Helvetica from the core font names */
+  /* text: a 14-pixel Helvetica from the core font names (the line height
+     depends on the font fontconfig finds: 17 with DejaVu Sans, 21 with
+     Nimbus Sans, whose Type 1 bounds are taller) */
   fl_font (FL_HELVETICA, 14);
-  CHECK (fl_height () >= 14 && fl_height () <= 20);
+  CHECK (fl_height () >= 14 && fl_height () <= 24);
   CHECK (fl_width ("MMMM") > fl_width ("iiii"));
 
   delete[] pixels;
