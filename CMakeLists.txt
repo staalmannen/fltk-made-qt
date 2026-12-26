@@ -56,15 +56,40 @@ option (FMQ_QT_DIALOGS "Qt's file dialog for FLTK's file choosers" ON)
 
 # Static only (FLTK's default): a shared libfltk would carry its own copy
 # of the static motif-on-qt. X extensions and OpenGL are off: motif-on-qt
-# implements core Xlib. FLTK's bundled jpeg, png and zlib are used, so
-# programs need nothing but Qt at run time.
+# implements core Xlib. The system's libjpeg, libpng and zlib are used when
+# present, as distributions build FLTK: FLTK's bundled copies rename their
+# symbols (fltk_z_...) but install their headers under FL/images, which
+# fltk-config puts on the include path, so a program that includes
+# <zlib.h> itself (Dillo) would get the renamed one. Without them (or with
+# -DFMQ_BUNDLED_IMAGE_LIBS=ON) the bundled copies are built.
+find_package (ZLIB QUIET)
+find_package (PNG QUIET)
+find_package (JPEG QUIET)
+if (ZLIB_FOUND AND PNG_FOUND AND JPEG_FOUND)
+  set (FMQ_BUNDLED_DEFAULT OFF)
+else ()
+  set (FMQ_BUNDLED_DEFAULT ON)
+endif ()
+option (FMQ_BUNDLED_IMAGE_LIBS "FLTK's bundled jpeg, png and zlib" ${FMQ_BUNDLED_DEFAULT})
+if (FMQ_BUNDLED_IMAGE_LIBS)
+  set (FMQ_IMAGE_CONFIGURE --enable-localjpeg --enable-localpng --enable-localzlib)
+  set (FMQ_IMAGE_LIBS "${FLTK_SRC}/lib/libfltk_png.a" "${FLTK_SRC}/lib/libfltk_jpeg.a"
+                      "${FLTK_SRC}/lib/libfltk_z.a")
+  set (FMQ_IMAGE_BYPRODUCTS ${FMQ_IMAGE_LIBS})
+  message (STATUS "jpeg, png, zlib: FLTK's bundled copies")
+else ()
+  set (FMQ_IMAGE_CONFIGURE --disable-localjpeg --disable-localpng --disable-localzlib)
+  set (FMQ_IMAGE_LIBS ${PNG_LIBRARIES} ${JPEG_LIBRARIES} ${ZLIB_LIBRARIES})
+  message (STATUS "jpeg, png, zlib: the system's")
+endif ()
+
 set (FLTK_CONFIGURE
   ./configure
   "CPPFLAGS=-I${MQ_INCLUDEDIR}" "LDFLAGS=-L${MQ_LIBDIR}"
   --x-includes=${MQ_INCLUDEDIR} --x-libraries=${MQ_LIBDIR}
   --disable-xft --disable-xinerama --disable-xdbe --disable-xfixes
   --disable-xcursor --disable-xrender --disable-gl
-  --enable-localjpeg --enable-localpng --enable-localzlib
+  ${FMQ_IMAGE_CONFIGURE}
   --prefix=${CMAKE_INSTALL_PREFIX}
   --libdir=${FMQ_LIBDIR} --bindir=${FMQ_LIBDIR}/bin
   --includedir=${FMQ_INCLUDEDIR}
@@ -87,8 +112,7 @@ ExternalProject_Add (fltk
   INSTALL_COMMAND ""
   # the tests link them; Ninja must know the sub-build makes them
   BUILD_BYPRODUCTS "${FLTK_SRC}/lib/libfltk.a" "${FLTK_SRC}/lib/libfltk_images.a"
-                   "${FLTK_SRC}/lib/libfltk_png.a" "${FLTK_SRC}/lib/libfltk_jpeg.a"
-                   "${FLTK_SRC}/lib/libfltk_z.a" "${FLTK_SRC}/lib/libfltk_forms.a"
+                   "${FLTK_SRC}/lib/libfltk_forms.a" ${FMQ_IMAGE_BYPRODUCTS}
   BUILD_ALWAYS 1
   LOG_CONFIGURE 1)
 
@@ -105,8 +129,7 @@ install (PROGRAMS ${CMAKE_BINARY_DIR}/fltk-made-qt-env DESTINATION ${CMAKE_INSTA
 
 # ---- tests ----
 enable_testing ()
-set (FLTK_LIBS "${FLTK_SRC}/lib/libfltk_images.a" "${FLTK_SRC}/lib/libfltk_png.a"
-     "${FLTK_SRC}/lib/libfltk_jpeg.a" "${FLTK_SRC}/lib/libfltk_z.a" "${FLTK_SRC}/lib/libfltk.a"
+set (FLTK_LIBS "${FLTK_SRC}/lib/libfltk_images.a" ${FMQ_IMAGE_LIBS} "${FLTK_SRC}/lib/libfltk.a"
      -L${MQ_LIBDIR} -lX11 -lXext pthread dl m)
 
 add_executable (drawing tests/drawing.cxx)

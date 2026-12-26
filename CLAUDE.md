@@ -21,7 +21,7 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
 - `fltk/` FLTK 1.3.11 as released; never edit it
 - `CMakeLists.txt` copies `fltk/` to `build/fltk-src` (FLTK builds in its
   tree), runs FLTK's configure (static, X extensions and OpenGL off,
-  bundled jpeg/png/zlib) and make; `cmake --install` runs make install
+  the system jpeg/png/zlib, else the bundled ones) and make; `cmake --install` runs make install
 - `cmake/copy-autotools-tree.cmake` the copy, with generated files' times
   put in order (git does not keep them; make would rerun autoconf)
 - `qt/` our replacements of single FLTK source files, laid over the copy

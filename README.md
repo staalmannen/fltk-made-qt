@@ -104,9 +104,12 @@ libpng and zlib are used, so nothing else is needed.
 
 It installs, without touching a system FLTK:
 
-- `lib/fltk-made-qt/libfltk.a`, `libfltk_images.a`, `libfltk_forms.a` and
-  the bundled `libfltk_jpeg.a`, `libfltk_png.a`, `libfltk_z.a`
+- `lib/fltk-made-qt/libfltk.a`, `libfltk_images.a`, `libfltk_forms.a`;
+  libjpeg, libpng and zlib are the system's, as in distributions' FLTK
+  (without them, or with `-DFMQ_BUNDLED_IMAGE_LIBS=ON`, FLTK's bundled
+  `libfltk_jpeg.a`, `libfltk_png.a`, `libfltk_z.a` are built and installed)
 - `lib/fltk-made-qt/bin/`: `fltk-config`, `fluid`
+- `bin/fltk-made-qt-env`
 - `include/fltk-made-qt/FL/`, `share/fltk-made-qt/` (manual pages, docs)
 
 ## Building FLTK programs
