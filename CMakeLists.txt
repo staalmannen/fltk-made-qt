@@ -20,8 +20,15 @@ set (FMQ_LIBDIR "${CMAKE_INSTALL_PREFIX}/lib/fltk-made-qt" CACHE PATH
 set (FMQ_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/fltk-made-qt" CACHE PATH "FLTK headers (FL/)")
 
 # ---- motif-on-qt's Xlib, never the system one ----
+# motif-on-qt.pc names its private library directory, wherever the
+# distribution put it (lib, lib64, lib/<multiarch>); its pkgconfig/ holds
+# x11.pc for motif-on-qt's link scripts
 find_package (PkgConfig REQUIRED)
-set (ENV{PKG_CONFIG_PATH} "${MOTIF_ON_QT_PREFIX}/lib/motif-on-qt/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+set (ENV{PKG_CONFIG_PATH} "${MOTIF_ON_QT_PREFIX}/lib/pkgconfig:${MOTIF_ON_QT_PREFIX}/lib/motif-on-qt/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+pkg_get_variable (MQ_PC_LIBDIR motif-on-qt libdir)
+if (MQ_PC_LIBDIR)
+  set (ENV{PKG_CONFIG_PATH} "${MQ_PC_LIBDIR}/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+endif ()
 pkg_check_modules (MQ_X11 REQUIRED x11)
 pkg_get_variable (MQ_LIBDIR x11 libdir)
 pkg_get_variable (MQ_INCLUDEDIR x11 includedir)
@@ -30,6 +37,9 @@ if (NOT EXISTS "${MQ_LIBDIR}/libmotif-on-qt.a")
                        "or set MOTIF_ON_QT_PREFIX")
 endif ()
 message (STATUS "motif-on-qt Xlib: ${MQ_LIBDIR}")
+
+# FLTK's Makefiles want GNU make (make is BSD make on some systems)
+find_program (FLTK_MAKE NAMES gmake make REQUIRED)
 
 ProcessorCount (NCPU)
 if (NCPU EQUAL 0)
@@ -73,16 +83,25 @@ ExternalProject_Add (fltk
     ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fltk -DDST=${FLTK_SRC}
                      -DOVERLAY=${CMAKE_SOURCE_DIR}/qt -DUSE_OVERLAY=${FMQ_QT_DIALOGS}
                      -P ${CMAKE_SOURCE_DIR}/cmake/overlay.cmake
-    COMMAND make -j${NCPU}
+    COMMAND ${FLTK_MAKE} -j${NCPU}
   INSTALL_COMMAND ""
+  # the tests link them; Ninja must know the sub-build makes them
+  BUILD_BYPRODUCTS "${FLTK_SRC}/lib/libfltk.a" "${FLTK_SRC}/lib/libfltk_images.a"
+                   "${FLTK_SRC}/lib/libfltk_png.a" "${FLTK_SRC}/lib/libfltk_jpeg.a"
+                   "${FLTK_SRC}/lib/libfltk_z.a" "${FLTK_SRC}/lib/libfltk_forms.a"
   BUILD_ALWAYS 1
   LOG_CONFIGURE 1)
 
 # "cmake --install build" runs FLTK's own make install (DESTDIR honoured)
-install (CODE "execute_process (COMMAND make install \"DESTDIR=\$ENV{DESTDIR}\" WORKING_DIRECTORY \"${FLTK_SRC}\" RESULT_VARIABLE rc)
+install (CODE "execute_process (COMMAND ${FLTK_MAKE} install \"DESTDIR=\$ENV{DESTDIR}\" WORKING_DIRECTORY \"${FLTK_SRC}\" RESULT_VARIABLE rc)
                if (rc)
                  message (FATAL_ERROR \"make install failed\")
                endif ()")
+
+# fltk-made-qt-env: build an FLTK program against this FLTK (fltk-config
+# first on PATH, the headers and both libraries' directories in the flags)
+configure_file (cmake/fltk-made-qt-env.in ${CMAKE_BINARY_DIR}/fltk-made-qt-env @ONLY)
+install (PROGRAMS ${CMAKE_BINARY_DIR}/fltk-made-qt-env DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
 
 # ---- tests ----
 enable_testing ()

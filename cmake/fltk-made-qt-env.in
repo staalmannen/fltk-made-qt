@@ -1,0 +1,24 @@
+#!/bin/sh
+# Build FLTK programs against fltk-made-qt (FLTK 1.3 on motif-on-qt's Xlib).
+#
+#   eval "$(fltk-made-qt-env)"      set CPPFLAGS, LDFLAGS, PKG_CONFIG_PATH, PATH
+#   fltk-made-qt-env ./configure    run one command with them set
+#
+# fltk-config, the FLTK headers and -lfltk come from fltk-made-qt; -lX11
+# and -lXext (and pkg-config x11) resolve to motif-on-qt's.
+libdir="@FMQ_LIBDIR@"
+includedir="@FMQ_INCLUDEDIR@"
+mqlibdir="@MQ_LIBDIR@"
+mqincludedir="@MQ_INCLUDEDIR@"
+pcpath="$libdir/pkgconfig:$mqlibdir/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+cppflags="-I$includedir -I$mqincludedir${CPPFLAGS:+ $CPPFLAGS}"
+ldflags="-L$libdir -L$mqlibdir${LDFLAGS:+ $LDFLAGS}"
+path="$libdir/bin:$PATH"
+if [ $# -eq 0 ]; then
+  printf 'export CPPFLAGS="%s"\n' "$cppflags"
+  printf 'export LDFLAGS="%s"\n' "$ldflags"
+  printf 'export PKG_CONFIG_PATH="%s"\n' "$pcpath"
+  printf 'export PATH="%s"\n' "$path"
+  exit 0
+fi
+CPPFLAGS="$cppflags" LDFLAGS="$ldflags" PKG_CONFIG_PATH="$pcpath" PATH="$path" exec "$@"

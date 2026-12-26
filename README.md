@@ -124,6 +124,14 @@ g++ $($CONFIG --cxxflags) hello.cxx -o hello $($CONFIG --ldstaticflags --use-ima
 The libraries are static only (motif-on-qt is a static library too), so
 programs need nothing of FLTK or X11 at run time: only Qt.
 
+For a program with its own build (configure, CMake, make),
+`fltk-made-qt-env` (installed in `bin/`) puts this `fltk-config` first on
+PATH and the FLTK and motif-on-qt directories in CPPFLAGS and LDFLAGS:
+
+```bash
+eval "$(fltk-made-qt-env)"; ./configure
+```
+
 ## Running headless
 
 ```bash
