@@ -58,6 +58,9 @@ copy at build time), without touching `fltk/` or the programs:
   toggles items as before. Images and custom label types in items are not
   shown; the menu bar itself is still drawn by FLTK.
   `MOTIFQT_TOOLKIT_MENUS=1` brings FLTK's own menus back at run time.
+- **Tooltips**: shown as Qt's tooltips (`qt/src/Fl_Tooltip.cxx`), with
+  FLTK's own timing (`Fl_Tooltip::delay` and friends) deciding when.
+  `MOTIFQT_TOOLKIT_TOOLTIPS=1` brings FLTK's own back.
 
 `MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own dialogs back at run time,
 `-DFMQ_QT_DIALOGS=OFF` at build time.

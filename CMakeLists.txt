@@ -122,6 +122,12 @@ if (FMQ_QT_DIALOGS)
   add_test (NAME menus COMMAND menus)
   set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\;popup Recent/a.txt\;wait 400\;key Right\;wait 300\;popup wrap\;wait 400\;key Right\;wait 300\;popup right\;wait 400\;popup large\;wait 400\;popup paste\;wait 400\;popup")
+  add_executable (tooltips tests/tooltips.cxx)
+  add_dependencies (tooltips fltk)
+  target_include_directories (tooltips PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
+  target_link_libraries (tooltips PRIVATE ${FLTK_LIBS})
+  add_test (NAME tooltips COMMAND tooltips)
+  set_tests_properties (tooltips PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif ()
 
 # fluid and FLTK's test programs start, draw and quit headless
