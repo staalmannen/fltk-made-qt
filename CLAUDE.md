@@ -29,7 +29,8 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   the originals back): Qt's file, message, input and colour dialogs for
   FLTK's choosers and fl_ask.cxx's common dialogs; Fl_Menu.cxx runs
   every menu (pulldown) as a Qt menu; Fl_Tooltip.cxx shows Qt tooltips;
-  Fl_get_system_colors.cxx draws the default scheme's boxes with Qt's style. Start each
+  Fl_get_system_colors.cxx draws the default scheme's boxes with Qt's style,
+  Fl_Light_Button.cxx its check/radio indicators, Fl_Scrollbar.cxx its scroll bars. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,

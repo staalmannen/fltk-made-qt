@@ -69,7 +69,10 @@ copy at build time), without touching `fltk/` or the programs:
   `mq_style.h`). Up boxes become push buttons, or panels with a raised
   frame when large; down boxes become text fields on the field colour,
   check boxes when small and square, pressed buttons otherwise; round
-  down boxes radio indicators. Colours a program sets on a widget are
+  down boxes radio indicators. Check and round buttons draw Qt's check
+  box and radio indicators, checked or not (`qt/src/Fl_Light_Button.cxx`),
+  and scroll bars are Qt's, with the thumb where FLTK has it
+  (`qt/src/Fl_Scrollbar.cxx`). Colours a program sets on a widget are
   kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
   back.
