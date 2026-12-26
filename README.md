@@ -63,6 +63,17 @@ copy at build time), without touching `fltk/` or the programs:
   FLTK's own timing (`Fl_Tooltip::delay` and friends) deciding when.
   `MOTIFQT_TOOLKIT_TOOLTIPS=1` brings FLTK's own back.
 
+- **Look**: the default scheme draws FLTK's boxes and frames with Qt's
+  style and takes FLTK's colours (background, text, field and selection)
+  from Qt's palette (`qt/src/Fl_get_system_colors.cxx`, with motif-on-qt's
+  `mq_style.h`). Up boxes become push buttons, or panels with a raised
+  frame when large; down boxes become text fields on the field colour,
+  check boxes when small and square, pressed buttons otherwise; round
+  down boxes radio indicators. Colours a program sets on a widget are
+  kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
+  gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
+  back.
+
 `MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own dialogs back at run time,
 `-DFMQ_QT_DIALOGS=OFF` at build time.
 
