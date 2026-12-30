@@ -36,7 +36,8 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   (with Fl_Menu.cxx's fmq_menubar_open), Fl_Menu_Button/Fl_Counter.cxx
   their arrows, Fl_Widget.cxx the focus frame, Fl_Dial.cxx dials,
   Fl_Tree_Item/Fl_Tree_Prefs.cxx tree expanders, Fl_Group.cxx Fl_Spinner's
-  arrows (label type 15), Fl_Check_Browser.cxx its check boxes. Start each
+  arrows (label type 15), Fl_Check_Browser.cxx its check boxes,
+  Fl_Return_Button.cxx a Qt default button. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,

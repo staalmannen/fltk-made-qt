@@ -896,6 +896,11 @@ static void draw_item_focus(Fl_Boxtype B, Fl_Color fg, Fl_Color bg, int X, int Y
     default:
       break;
   }
+  if (FMQ_QT) {   // fltk-made-qt: Qt's focus frame
+    mq_style_draw(fl_display, fl_window, fl_gc, MQ_STYLE_FOCUS_RECT, 0, X + Fl::box_dx(B), Y + Fl::box_dy(B),
+                  W - Fl::box_dw(B), H - Fl::box_dh(B), -1);
+    return;
+  }
   fl_color(fl_contrast(fg, bg));
 
 #if defined(USE_X11) || defined(__APPLE_QUARTZ__)
