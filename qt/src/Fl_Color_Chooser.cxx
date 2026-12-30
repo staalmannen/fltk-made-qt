@@ -19,7 +19,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Color_Chooser.H>
 // fltk-made-qt: fl_color_chooser() runs Qt's colour dialog (motif-on-qt's
-// mq_color_dialog) unless MOTIFQT_TOOLKIT_DIALOGS=1; the Fl_Color_Chooser
+// mq_color_dialog); the Fl_Color_Chooser
 // widget itself stays FLTK's
 #include "fmq_qt_dialogs.h"
 #include <FL/fl_draw.H>
@@ -498,59 +498,6 @@ Fl_Color_Chooser::Fl_Color_Chooser(int X, int Y, int W, int H, const char* L)
 ////////////////////////////////////////////////////////////////
 // fl_color_chooser():
 
-#include <FL/Fl_Window.H>
-#include <FL/Fl_Box.H>
-#include <FL/Fl_Return_Button.H>
-
-class ColorChip : public Fl_Widget {
-  void draw();
-public:
-  uchar r,g,b;
-  ColorChip(int X, int Y, int W, int H) : Fl_Widget(X,Y,W,H) {
-    box(FL_ENGRAVED_FRAME);}
-};
-
-void ColorChip::draw() {
-  if (damage()&FL_DAMAGE_ALL) draw_box();
-  fl_rectf(x()+Fl::box_dx(box()),
-	   y()+Fl::box_dy(box()),
-	   w()-Fl::box_dw(box()),
-	   h()-Fl::box_dh(box()),r,g,b);
-}
-
-static void chooser_cb(Fl_Widget* o, void* vv) {
-  Fl_Color_Chooser* c = (Fl_Color_Chooser*)o;
-  ColorChip* v = (ColorChip*)vv;
-  v->r = uchar(255*c->r()+.5);
-  v->g = uchar(255*c->g()+.5);
-  v->b = uchar(255*c->b()+.5);
-  v->damage(FL_DAMAGE_EXPOSE);
-}
-
-extern const char* fl_ok;
-extern const char* fl_cancel;
-
-// fl_color_chooser's callback for ok_button (below)
-//  [in] o is a pointer to okay_button (below) 
-//  [in] p is a pointer to an int to receive the return value (1)
-// closes the fl_color_chooser window
-static void cc_ok_cb (Fl_Widget *o, void *p) {
-  *((int *)p) = 1; // set return value
-  o->window()->hide();
-}
-
-// fl_color_chooser's callback for cancel_button and window close
-//  [in] o is a pointer to cancel_button (below) _or_ the dialog window
-//  [in] p is a pointer to an int to receive the return value (0)
-// closes the fl_color_chooser window
-static void cc_cancel_cb (Fl_Widget *o, void *p) {
-  *((int *)p) = 0; // set return value
-  if (o->window()) // cancel button
-    o->window()->hide();
-  else // window close
-    o->hide();
-}
-
 /** \addtogroup  group_comdlg 
     @{ */
 /**
@@ -566,43 +513,14 @@ static void cc_cancel_cb (Fl_Widget *o, void *p) {
   \relates Fl_Color_Chooser
  */
 int fl_color_chooser(const char* name, double& r, double& g, double& b, int cmode) {
-  int ret = 0;
-  if (mq_use_qt_dialogs()) {	// fltk-made-qt: Qt's colour dialog
-    unsigned char rgba[4] = { uchar(255*r+.5), uchar(255*g+.5), uchar(255*b+.5), 255 };
-    fl_open_display();
-    Fl_Window* grab = Fl::grab();
-    if (grab) Fl::grab(0);
-    ret = mq_color_dialog(fl_display, fmq_parent_window(), name, rgba, 0);
-    if (grab) Fl::grab(grab);
-    if (ret) { r = rgba[0]/255.0; g = rgba[1]/255.0; b = rgba[2]/255.0; }
-    return ret;
-  }
-  Fl_Window window(215,200,name);
-  window.callback(cc_cancel_cb,&ret);
-  Fl_Color_Chooser chooser(10, 10, 195, 115);
-  ColorChip ok_color(10, 130, 95, 25);
-  Fl_Return_Button ok_button(10, 165, 95, 25, fl_ok);
-  ok_button.callback(cc_ok_cb,&ret);
-  ColorChip cancel_color(110, 130, 95, 25);
-  cancel_color.r = uchar(255*r+.5); ok_color.r = cancel_color.r;
-  ok_color.g = cancel_color.g = uchar(255*g+.5);
-  ok_color.b = cancel_color.b = uchar(255*b+.5);
-  Fl_Button cancel_button(110, 165, 95, 25, fl_cancel);
-  cancel_button.callback(cc_cancel_cb,&ret);
-  window.resizable(chooser);
-  chooser.rgb(r,g,b);
-  chooser.callback(chooser_cb, &ok_color);
-  if (cmode!=-1) chooser.mode(cmode);
-  window.end();
-  window.set_modal();
-  window.hotspot(window);
-  window.show();
-  while (window.shown()) Fl::wait();
-  if (ret) { // ok_button or Enter
-    r = chooser.r();
-    g = chooser.g();
-    b = chooser.b();
-  }
+  // fltk-made-qt: Qt's colour dialog
+  unsigned char rgba[4] = { uchar(255*r+.5), uchar(255*g+.5), uchar(255*b+.5), 255 };
+  fl_open_display();
+  Fl_Window* grab = Fl::grab();
+  if (grab) Fl::grab(0);
+  int ret = mq_color_dialog(fl_display, fmq_parent_window(), name, rgba, 0);
+  if (grab) Fl::grab(grab);
+  if (ret) { r = rgba[0]/255.0; g = rgba[1]/255.0; b = rgba[2]/255.0; }
   return ret;
 }
 

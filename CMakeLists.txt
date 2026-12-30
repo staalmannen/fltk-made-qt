@@ -49,10 +49,7 @@ endif ()
 set (FLTK_SRC "${CMAKE_BINARY_DIR}/fltk-src")
 
 # qt/ holds our versions of a few FLTK source files, laid over the copy:
-# Fl_Native_File_Chooser and fl_file_chooser() run Qt's file dialog
-# (motif-on-qt's mq_file_dialog). MOTIFQT_TOOLKIT_DIALOGS=1 brings FLTK's
-# own back at run time.
-option (FMQ_QT_DIALOGS "Qt's file dialog for FLTK's file choosers" ON)
+# Qt's look, menus, tooltips and dialogs under FLTK's API.
 
 # Static only (FLTK's default): a shared libfltk would carry its own copy
 # of the static motif-on-qt. X extensions and OpenGL are off: motif-on-qt
@@ -106,7 +103,7 @@ ExternalProject_Add (fltk
     COMMAND ${FLTK_CONFIGURE}
   BUILD_COMMAND
     ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fltk -DDST=${FLTK_SRC}
-                     -DOVERLAY=${CMAKE_SOURCE_DIR}/qt -DUSE_OVERLAY=${FMQ_QT_DIALOGS}
+                     -DOVERLAY=${CMAKE_SOURCE_DIR}/qt
                      -P ${CMAKE_SOURCE_DIR}/cmake/overlay.cmake
     COMMAND ${FLTK_MAKE} -j${NCPU}
   INSTALL_COMMAND ""
@@ -139,44 +136,42 @@ target_link_libraries (drawing PRIVATE ${FLTK_LIBS})
 add_test (NAME drawing COMMAND drawing)
 set_tests_properties (drawing PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 
-if (FMQ_QT_DIALOGS)
-  add_executable (filechooser tests/filechooser.cxx)
-  add_dependencies (filechooser fltk)
-  target_include_directories (filechooser PRIVATE "${FLTK_SRC}")
-  target_link_libraries (filechooser PRIVATE ${FLTK_LIBS})
-  set (FC_DIR "${CMAKE_BINARY_DIR}/filechooser-dir")
-  file (MAKE_DIRECTORY "${FC_DIR}/sub")
-  file (TOUCH "${FC_DIR}/a.txt" "${FC_DIR}/b.txt")
-  add_test (NAME filechooser COMMAND filechooser "${FC_DIR}")
-  set_tests_properties (filechooser PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;file a.txt\\;wait 500\\;file \"a.txt\" \"b.txt\"\\;wait 500\\;file notes\\;wait 500\\;file sub\\;wait 500\\;file\\;wait 500\\;file b.txt\\;wait 500\\;file a.txt\\;wait 500\\;file sub")
-  add_executable (dialogs tests/dialogs.cxx)
-  add_dependencies (dialogs fltk)
-  target_include_directories (dialogs PRIVATE "${FLTK_SRC}")
-  target_link_libraries (dialogs PRIVATE ${FLTK_LIBS})
-  add_test (NAME dialogs COMMAND dialogs)
-  set_tests_properties (dialogs PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;dialog don't save\\;wait 400\\;dialog yes\\;wait 400\\;dialog\\;wait 400\\;dialog\\;wait 400\\;dialog close\\;wait 400\\;dialog close\\;wait 400\\;dialog Grace Hopper\\;wait 400\\;dialog\\;wait 400\\;dialog #123456\\;wait 400\\;dialog")
-  add_executable (menus tests/menus.cxx)
-  add_dependencies (menus fltk)
-  target_include_directories (menus PRIVATE "${FLTK_SRC}")
-  target_link_libraries (menus PRIVATE ${FLTK_LIBS})
-  add_test (NAME menus COMMAND menus)
-  set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\;popup Recent/a.txt\;wait 400\;key Right\;wait 300\;popup wrap\;wait 400\;key Right\;wait 300\;popup right\;wait 400\;popup large\;wait 400\;popup paste\;wait 400\;popup")
-  add_executable (look tests/look.cxx)
-  add_dependencies (look fltk)
-  target_include_directories (look PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
-  target_link_libraries (look PRIVATE ${FLTK_LIBS})
-  add_test (NAME look COMMAND look)
-  set_tests_properties (look PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-  add_executable (tooltips tests/tooltips.cxx)
-  add_dependencies (tooltips fltk)
-  target_include_directories (tooltips PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
-  target_link_libraries (tooltips PRIVATE ${FLTK_LIBS})
-  add_test (NAME tooltips COMMAND tooltips)
-  set_tests_properties (tooltips PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-endif ()
+add_executable (filechooser tests/filechooser.cxx)
+add_dependencies (filechooser fltk)
+target_include_directories (filechooser PRIVATE "${FLTK_SRC}")
+target_link_libraries (filechooser PRIVATE ${FLTK_LIBS})
+set (FC_DIR "${CMAKE_BINARY_DIR}/filechooser-dir")
+file (MAKE_DIRECTORY "${FC_DIR}/sub")
+file (TOUCH "${FC_DIR}/a.txt" "${FC_DIR}/b.txt")
+add_test (NAME filechooser COMMAND filechooser "${FC_DIR}")
+set_tests_properties (filechooser PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;file a.txt\\;wait 500\\;file \"a.txt\" \"b.txt\"\\;wait 500\\;file notes\\;wait 500\\;file sub\\;wait 500\\;file\\;wait 500\\;file b.txt\\;wait 500\\;file a.txt\\;wait 500\\;file sub")
+add_executable (dialogs tests/dialogs.cxx)
+add_dependencies (dialogs fltk)
+target_include_directories (dialogs PRIVATE "${FLTK_SRC}")
+target_link_libraries (dialogs PRIVATE ${FLTK_LIBS})
+add_test (NAME dialogs COMMAND dialogs)
+set_tests_properties (dialogs PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;dialog don't save\\;wait 400\\;dialog yes\\;wait 400\\;dialog\\;wait 400\\;dialog\\;wait 400\\;dialog close\\;wait 400\\;dialog close\\;wait 400\\;dialog Grace Hopper\\;wait 400\\;dialog\\;wait 400\\;dialog #123456\\;wait 400\\;dialog")
+add_executable (menus tests/menus.cxx)
+add_dependencies (menus fltk)
+target_include_directories (menus PRIVATE "${FLTK_SRC}")
+target_link_libraries (menus PRIVATE ${FLTK_LIBS})
+add_test (NAME menus COMMAND menus)
+set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\;popup Recent/a.txt\;wait 400\;key Right\;wait 300\;popup wrap\;wait 400\;key Right\;wait 300\;popup right\;wait 400\;popup large\;wait 400\;popup paste\;wait 400\;popup")
+add_executable (look tests/look.cxx)
+add_dependencies (look fltk)
+target_include_directories (look PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
+target_link_libraries (look PRIVATE ${FLTK_LIBS})
+add_test (NAME look COMMAND look)
+set_tests_properties (look PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+add_executable (tooltips tests/tooltips.cxx)
+add_dependencies (tooltips fltk)
+target_include_directories (tooltips PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
+target_link_libraries (tooltips PRIVATE ${FLTK_LIBS})
+add_test (NAME tooltips COMMAND tooltips)
+set_tests_properties (tooltips PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # fluid and FLTK's test programs start, draw and quit headless
 set (SMOKE fluid/fluid)

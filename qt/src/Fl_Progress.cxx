@@ -33,7 +33,7 @@
 // fltk-made-qt: progress bars drawn by Qt's style in the default scheme
 #include <FL/x.H>
 #include <mq_style.h>
-#define FMQ_QT (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window)
+#define FMQ_QT (!Fl::scheme() && fl_gc && fl_window)
 
 
 //

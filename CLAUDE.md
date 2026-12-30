@@ -25,8 +25,7 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
 - `cmake/copy-autotools-tree.cmake` the copy, with generated files' times
   put in order (git does not keep them; make would rerun autoconf)
 - `qt/` our replacements of single FLTK source files, laid over the copy
-  before every build (`cmake/overlay.cmake`; `-DFMQ_QT_DIALOGS=OFF` puts
-  the originals back): Qt's file, message, input and colour dialogs for
+  before every build (`cmake/overlay.cmake`): Qt's file, message, input and colour dialogs for
   FLTK's choosers and fl_ask.cxx's common dialogs; Fl_Menu.cxx runs
   every menu (pulldown) as a Qt menu; Fl_Tooltip.cxx shows Qt tooltips;
   Fl_get_system_colors.cxx draws the default scheme's boxes with Qt's style,

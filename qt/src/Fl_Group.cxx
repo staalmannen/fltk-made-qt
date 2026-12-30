@@ -41,7 +41,7 @@ void fl_normal_label(const Fl_Label*, int, int, int, int, Fl_Align);
 void fl_normal_measure(const Fl_Label*, int&, int&);
 static const Fl_Labeltype FMQ_SPIN_LABEL = (Fl_Labeltype) 15;
 static void fmq_spin_label(const Fl_Label* o, int X, int Y, int W, int H, Fl_Align align) {
-  if (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window && o->value) {
+  if (!Fl::scheme() && fl_gc && fl_window && o->value) {
     int up = strcmp(o->value, "@-42<") == 0;
     int a = (W < H ? W : H) + 2;
     mq_style_draw(fl_display, fl_window, fl_gc, up ? MQ_STYLE_ARROW_UP : MQ_STYLE_ARROW_DOWN,

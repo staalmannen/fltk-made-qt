@@ -57,11 +57,9 @@ copy at build time), without touching `fltk/` or the programs:
   menu. The choice is handed back to FLTK, which runs the callbacks and
   toggles items as before. Item images (`Fl_Menu_Item::image`, multi
   labels with an image) show as icons; custom label types show as plain
-  text. The menu bar itself is still drawn by FLTK.
-  `MOTIFQT_TOOLKIT_MENUS=1` brings FLTK's own menus back at run time.
+  text. FLTK's own menu windows are left out.
 - **Tooltips**: shown as Qt's tooltips (`qt/src/Fl_Tooltip.cxx`), with
   FLTK's own timing (`Fl_Tooltip::delay` and friends) deciding when.
-  `MOTIFQT_TOOLKIT_TOOLTIPS=1` brings FLTK's own back.
 
 - **Look**: the default scheme draws FLTK's boxes and frames with Qt's
   style and takes FLTK's colours (background, text, field and selection)
@@ -92,11 +90,11 @@ copy at build time), without touching `fltk/` or the programs:
   Fl_Return_Button is Qt's default button, without the return arrow
   (`qt/src/Fl_Return_Button.cxx`), and Fl_Tree's current item has Qt's
   focus frame. Colours a program sets on a widget are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
-  gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
-  back.
+  gleam) stays FLTK's.
 
-`MOTIFQT_TOOLKIT_DIALOGS=1` brings FLTK's own dialogs back at run time,
-`-DFMQ_QT_DIALOGS=OFF` at build time.
+FLTK's own common dialogs, file and colour choosers, menu windows and
+tooltip window are no longer built; the classes a program uses directly
+(Fl_File_Chooser, Fl_Color_Chooser ...) stay FLTK's.
 
 ## Building
 

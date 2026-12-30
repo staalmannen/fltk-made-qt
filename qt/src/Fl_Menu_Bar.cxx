@@ -29,7 +29,7 @@ extern const Fl_Menu_Item *fmq_menubar_open;
 
 void Fl_Menu_Bar::draw() {
   // fltk-made-qt: Qt's bar unless the program chose a box or a scheme
-  int qt = !Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window && box() == FL_UP_BOX;
+  int qt = !Fl::scheme() && fl_gc && fl_window && box() == FL_UP_BOX;
   if (qt) {
     fl_color(color());
     fl_rectf(x(), y(), w(), h());

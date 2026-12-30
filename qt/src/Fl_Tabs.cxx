@@ -31,7 +31,7 @@
 // fltk-made-qt: tabs and their pane drawn by Qt's style in the default scheme
 #include <FL/x.H>
 #include <mq_style.h>
-#define FMQ_QT (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window)
+#define FMQ_QT (!Fl::scheme() && fl_gc && fl_window)
 
 #define BORDER 2
 #define EXTRASPACE 10

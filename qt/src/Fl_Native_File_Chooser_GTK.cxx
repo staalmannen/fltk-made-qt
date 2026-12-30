@@ -18,8 +18,8 @@
 // fltk-made-qt: this file replaces FLTK's Fl_Native_File_Chooser_GTK.cxx.
 // FLTK hands Fl_Native_File_Chooser to Fl_GTK_File_Chooser when it finds
 // GTK at run time; here that class runs Qt's file dialog instead, through
-// motif-on-qt's mq_file_dialog (Fl::OPTION_FNFC_USES_GTK off, or
-// MOTIFQT_TOOLKIT_DIALOGS=1, brings FLTK's own chooser back). The class is
+// motif-on-qt's mq_file_dialog (Fl::OPTION_FNFC_USES_GTK off brings
+// FLTK's own chooser back). The class is
 // declared in FL/Fl_Native_File_Chooser.H, unchanged; its GTK member names
 // are kept: gtkw_slist holds the chosen names (char **).
 //
@@ -31,7 +31,7 @@
 int Fl_GTK_File_Chooser::did_find_GTK_libs = 0;
 
 void Fl_GTK_File_Chooser::probe_for_GTK_libs(void) {
-  did_find_GTK_libs = mq_use_qt_dialogs();
+  did_find_GTK_libs = 1;   // fltk-made-qt: Qt's file dialog in GTK's place
 }
 
 Fl_GTK_File_Chooser::Fl_GTK_File_Chooser(int val) : Fl_FLTK_File_Chooser(-1)

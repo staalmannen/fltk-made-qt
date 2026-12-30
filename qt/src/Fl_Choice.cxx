@@ -30,7 +30,7 @@
 // button: it draws the text of the current pick and a down-arrow.
 
 void Fl_Choice::draw() {
-  if (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window) {   // fltk-made-qt
+  if (!Fl::scheme() && fl_gc && fl_window) {   // fltk-made-qt
     int state = active_r() ? 0 : MQ_STYLE_DISABLED;
     if (Fl::focus() == this) state |= MQ_STYLE_FOCUS;
     if (Fl::pushed() == this) state |= MQ_STYLE_SUNKEN;

@@ -211,7 +211,7 @@ Fl_Widget::draw_focus(Fl_Boxtype B, int X, int Y, int W, int H) const {
       break;
   }
 
-  if (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window) {   // fltk-made-qt
+  if (!Fl::scheme() && fl_gc && fl_window) {   // fltk-made-qt
     mq_style_draw(fl_display, fl_window, fl_gc, MQ_STYLE_FOCUS_RECT, 0,
                   X + Fl::box_dx(B), Y + Fl::box_dy(B), W - Fl::box_dw(B), H - Fl::box_dh(B), -1);
     return;

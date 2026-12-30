@@ -14,7 +14,7 @@
 #include <FL/fl_draw.H>
 #include <FL/x.H>
 #include <mq_style.h>
-#define FMQ_QT (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window)
+#define FMQ_QT (!Fl::scheme() && fl_gc && fl_window)
 const Fl_Image *fmq_tree_default_icon(int open);
 // Qt's branch indicator where FLTK has its default +/- icon; false when
 // FLTK's icon is to be drawn

@@ -39,8 +39,7 @@
 #include <FL/fl_draw.H>
 // fltk-made-qt: the common dialogs (fl_message, fl_alert, fl_ask,
 // fl_choice, fl_input, fl_password) run as Qt's message box and input
-// dialog (motif-on-qt's mq_message_box, mq_input_dialog) unless
-// MOTIFQT_TOOLKIT_DIALOGS=1; see innards()
+// dialog (motif-on-qt's mq_message_box, mq_input_dialog); see innards()
 #include <stdlib.h>
 #include <string>
 #include "fmq_qt_dialogs.h"
@@ -250,67 +249,38 @@ static int innards(const char* fmt, va_list ap,
 
   resizeform();
 
-  // fltk-made-qt: Qt's box with this text and these buttons; before
-  // anything below shows FLTK's (take_focus maps its window on X11)
-  if (mq_use_qt_dialogs()) {
-    const char *title = message_form->label() ? message_form->label() : message_title_default;
-    // FLTK shows button 0 on the right, 1 left of it (Return), 2 leftmost
-    const char *labels[3];
-    int index[3], n = 0;
-    for (int i = 2; i >= 0; i--)
-      if (button[i]->visible()) { index[n] = i; labels[n++] = button[i]->label(); }
-    int def = -1;
-    for (int k = 0; k < n; k++) if (index[k] == 1) def = k;
-    int kind = !strcmp(iconlabel, "i") ? MQ_MESSAGE_INFORMATION
-             : !strcmp(iconlabel, "!") ? MQ_MESSAGE_WARNING : MQ_MESSAGE_QUESTION;
-    fl_open_display();
-    Fl_Window* g = Fl::grab();
-    if (g) Fl::grab(0);
-    win_closed = 0;
-    if (input->visible()) {
-      // fl_input, fl_password: Cancel (0) or OK (1), the text in input
-      char *text = mq_input_dialog(fl_display, fmq_parent_window(), title,
-                                   message->label(), input->value(),
-                                   input->type() == FL_SECRET_INPUT ? MQ_INPUT_PASSWORD : 0);
-      ret_val = text ? 1 : 0;
-      if (text) { input->value(text); free(text); }
-    } else {
-      int k = mq_message_box(fl_display, fmq_parent_window(), kind, title,
-                             message->label(), labels, n, def);
-      if (k < 0) { ret_val = 0; win_closed = -1; }   // escaped or closed
-      else ret_val = index[k];
-    }
-    if (g) Fl::grab(g);
-    icon->label(prev_icon_label);
-    message_form->label(0);
-    avoidRecursion = 0;
-    return ret_val;
-  }
-
-  if (button[1]->visible() && !input->visible())
-    button[1]->take_focus();
-  if (enableHotspot)
-    message_form->hotspot(button[0]);
-  if (b0 && Fl_Widget::label_shortcut(b0))
-    button[0]->shortcut(0);
-
-  // set default window title, if defined and a specific title is not set
-  if (!message_form->label() && message_title_default)
-    message_form->label(message_title_default);
-
-
-  // deactivate Fl::grab(), because it is incompatible with modal windows
+  // fltk-made-qt: Qt's box with this text and these buttons (FLTK's form,
+  // never shown, holds them)
+  const char *title = message_form->label() ? message_form->label() : message_title_default;
+  // FLTK shows button 0 on the right, 1 left of it (Return), 2 leftmost
+  const char *labels[3];
+  int index[3], n = 0;
+  for (int i = 2; i >= 0; i--)
+    if (button[i]->visible()) { index[n] = i; labels[n++] = button[i]->label(); }
+  int def = -1;
+  for (int k = 0; k < n; k++) if (index[k] == 1) def = k;
+  int kind = !strcmp(iconlabel, "i") ? MQ_MESSAGE_INFORMATION
+           : !strcmp(iconlabel, "!") ? MQ_MESSAGE_WARNING : MQ_MESSAGE_QUESTION;
+  fl_open_display();
   Fl_Window* g = Fl::grab();
   if (g) Fl::grab(0);
-  Fl_Group *current_group = Fl_Group::current(); // make sure the dialog does not interfere with any active group
-  message_form->show();
-  Fl_Group::current(current_group);
-  while (message_form->shown()) Fl::wait();
-  if (g) // regrab the previous popup menu, if there was one
-    Fl::grab(g);
+  win_closed = 0;
+  if (input->visible()) {
+    // fl_input, fl_password: Cancel (0) or OK (1), the text in input
+    char *text = mq_input_dialog(fl_display, fmq_parent_window(), title,
+                                 message->label(), input->value(),
+                                 input->type() == FL_SECRET_INPUT ? MQ_INPUT_PASSWORD : 0);
+    ret_val = text ? 1 : 0;
+    if (text) { input->value(text); free(text); }
+  } else {
+    int k = mq_message_box(fl_display, fmq_parent_window(), kind, title,
+                           message->label(), labels, n, def);
+    if (k < 0) { ret_val = 0; win_closed = -1; }   // escaped or closed
+    else ret_val = index[k];
+  }
+  if (g) Fl::grab(g);
   icon->label(prev_icon_label);
-  message_form->label(0); // reset window title
-
+  message_form->label(0);
   avoidRecursion = 0;
   return ret_val;
 }

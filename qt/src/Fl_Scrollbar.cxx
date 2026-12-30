@@ -25,7 +25,7 @@
 
 // fltk-made-qt: scroll bars drawn by Qt's style (motif-on-qt's mq_style.h)
 // in the default scheme, the thumb where FLTK has it, so clicks and drags
-// match; MOTIFQT_TOOLKIT_LOOK=1 or a scheme keeps FLTK's own.
+// match; a scheme keeps FLTK's own.
 #include <FL/x.H>
 #include <mq_style.h>
 
@@ -204,7 +204,7 @@ int Fl_Scrollbar::handle(int event) {
 }
 
 void Fl_Scrollbar::draw() {
-  if (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window) {   // fltk-made-qt
+  if (!Fl::scheme() && fl_gc && fl_window) {   // fltk-made-qt
     int vert = !horizontal();
     int len = vert ? h() : w(), thick = vert ? w() : h();
     int arrows = len >= 3*thick;

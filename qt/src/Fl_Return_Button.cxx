@@ -45,7 +45,7 @@ int fl_return_arrow(int x, int y, int w, int h) {
 
 void Fl_Return_Button::draw() {
   if (type() == FL_HIDDEN_BUTTON) return;
-  if (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window && box() == FL_UP_BOX) {   // fltk-made-qt
+  if (!Fl::scheme() && fl_gc && fl_window && box() == FL_UP_BOX) {   // fltk-made-qt
     mq_style_draw(fl_display, fl_window, fl_gc, MQ_STYLE_BUTTON,
                   MQ_STYLE_DEFAULT | (value() ? MQ_STYLE_SUNKEN : 0) | (active_r() ? 0 : MQ_STYLE_DISABLED),
                   x(), y(), w(), h(), -1);

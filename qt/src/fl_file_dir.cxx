@@ -21,37 +21,13 @@
 #include <FL/Fl_File_Chooser.H>
 #include <FL/fl_ask.H>
 // fltk-made-qt: fl_file_chooser() and fl_dir_chooser() run Qt's file
-// dialog (motif-on-qt's mq_file_dialog) unless MOTIFQT_TOOLKIT_DIALOGS=1;
-// FLTK's own code below stays for that case
+// dialog (motif-on-qt's mq_file_dialog)
 #include <stdlib.h>
 #include "fmq_qt_dialogs.h"
 
 
-static Fl_File_Chooser	*fc = (Fl_File_Chooser *)0;
 static void		(*current_callback)(const char*) = 0;
 static const char	*current_label = fl_ok;
-
-
-// Do a file chooser callback...
-static void callback(Fl_File_Chooser *, void*) {
-  if (current_callback && fc->value())
-    (*current_callback)(fc->value());
-}
-
-// Pop up a file chooser dialog window and wait until it is closed...
-static void popup(Fl_File_Chooser *fc) {
-  fc->show();
-
-  // deactivate Fl::grab(), because it is incompatible with modal windows
-  Fl_Window* g = Fl::grab();
-  if (g) Fl::grab(0);
-
-  while (fc->shown())
-    Fl::wait();
-
-  if (g) // regrab the previous popup menu, if there was one
-    Fl::grab(g);
-}
 
 
 // fltk-made-qt: the last name chosen, where the next dialog starts
@@ -127,70 +103,8 @@ fl_file_chooser(const char *message,	// I - Message in titlebar
 		int        relative) {	// I - 0 for absolute path
   static char	retname[FL_PATH_MAX];		// Returned filename
 
-  if (mq_use_qt_dialogs())	// fltk-made-qt
-    return fmq_chooser(MQ_FILE_ANY, message, pat, fname, relative, retname, sizeof(retname));
-
-  if (!fc) {
-    if (!fname || !*fname) fname = ".";
-
-    fc = new Fl_File_Chooser(fname, pat, Fl_File_Chooser::CREATE, message);
-    fc->callback(callback, 0);
-  } else {
-    fc->type(Fl_File_Chooser::CREATE);
-    // see, if we use the same pattern between calls
-    char same_pattern = 0;
-    const char *fcf = fc->filter();
-    if ( fcf && pat && strcmp(fcf, pat)==0)
-      same_pattern = 1;
-    else if ( (fcf==0L || *fcf==0) && (pat==0L || *pat==0) )
-      same_pattern = 1;
-    // now set the pattern to the new pattern (even if they are the same)
-    fc->filter(pat);
-    fc->label(message);
-
-    if (!fname) { // null pointer reuses same filename if pattern didn't change
-      if (!same_pattern && fc->value()) {
-	// if pattern is different, remove name but leave old directory:
-	strlcpy(retname, fc->value(), sizeof(retname));
-
-	char *p = strrchr(retname, '/');
-
-        if (p) {
-	  // If the filename is "/foo", then the directory will be "/", not
-	  // ""...
-	  if (p == retname)
-	    retname[1] = '\0';
-	  else
-	    *p = '\0';
-	}
-	// Set the directory...
-	fc->value(retname);
-      } else {
-        // re-use the previously selected name
-      }
-    } else if (!*fname) { // empty filename reuses directory with empty name
-      const char *fcv = fc->value();
-      if (fcv) 
-        strlcpy(retname, fc->value(), sizeof(retname));
-      else 
-        *retname = 0;
-      const char *n = fl_filename_name(retname);
-      if (n) *((char*)n) = 0;
-      fc->value("");
-      fc->directory(retname);
-    } else {
-       fc->value(fname);
-    }
-  }
-
-  fc->ok_label(current_label);
-  popup(fc);
-  if (fc->value() && relative) {
-    fl_filename_relative(retname, sizeof(retname), fc->value());
-
-    return retname;
-  } else if (fc->value()) return (char *)fc->value();
-  else return 0;
+  // fltk-made-qt: Qt's file dialog
+  return fmq_chooser(MQ_FILE_ANY, message, pat, fname, relative, retname, sizeof(retname));
 }
 
 /** Shows a file chooser dialog and gets a directory.
@@ -208,30 +122,8 @@ fl_dir_chooser(const char *message,	// I - Message for titlebar
 {
   static char	retname[FL_PATH_MAX];		// Returned directory name
 
-  if (mq_use_qt_dialogs())	// fltk-made-qt
-    return fmq_chooser(MQ_FILE_DIRECTORY, message, NULL, fname, relative, retname, sizeof(retname));
-
-  if (!fc) {
-    if (!fname || !*fname) fname = ".";
-
-    fc = new Fl_File_Chooser(fname, "*", Fl_File_Chooser::CREATE |
-                                         Fl_File_Chooser::DIRECTORY, message);
-    fc->callback(callback, 0);
-  } else {
-    fc->type(Fl_File_Chooser::CREATE | Fl_File_Chooser::DIRECTORY);
-    fc->filter("*");
-    if (fname && *fname) fc->value(fname);
-    fc->label(message);
-  }
-
-  popup(fc);
-
-  if (fc->value() && relative) {
-    fl_filename_relative(retname, sizeof(retname), fc->value());
-
-    return retname;
-  } else if (fc->value()) return (char *)fc->value();
-  else return 0;
+  // fltk-made-qt: Qt's file dialog
+  return fmq_chooser(MQ_FILE_DIRECTORY, message, NULL, fname, relative, retname, sizeof(retname));
 }
 /** @} */
 

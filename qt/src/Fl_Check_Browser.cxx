@@ -120,7 +120,7 @@ void Fl_Check_Browser::item_draw(void *v, int X, int Y, int, int) const {
 	int cy = Y + (tsize + 1 - CHECK_SIZE) / 2;
 	X += 2;
 
-	if (!Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window) {   // fltk-made-qt
+	if (!Fl::scheme() && fl_gc && fl_window) {   // fltk-made-qt
 	  mq_style_draw(fl_display, fl_window, fl_gc, MQ_STYLE_CHECK,
 	                (i->checked ? MQ_STYLE_ON : 0) | (active_r() ? 0 : MQ_STYLE_DISABLED),
 	                X - 1, cy - 1, CHECK_SIZE + 3, CHECK_SIZE + 3, -1);

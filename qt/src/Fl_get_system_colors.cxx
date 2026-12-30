@@ -31,7 +31,7 @@
 // fltk-made-qt: the default scheme draws FLTK's boxes and frames with Qt's
 // style and takes FLTK's colours from Qt's palette (motif-on-qt's
 // mq_style.h). Schemes a program or FLTK_SCHEME asks for (plastic, gtk+,
-// gleam) stay FLTK's; MOTIFQT_TOOLKIT_LOOK=1 brings FLTK's own look back.
+// gleam) stay FLTK's.
 #include <mq_style.h>
 
 static int fmq_colors_done;
@@ -105,7 +105,7 @@ static void fmq_qt_boxtypes() {
 }
 
 // installed before main, for programs that never pick a scheme
-static struct FmqQtLook { FmqQtLook() { if (mq_use_qt_style()) fmq_qt_boxtypes(); } } fmq_qt_look;
+static struct FmqQtLook { FmqQtLook() { fmq_qt_boxtypes(); } } fmq_qt_look;
 
 #if defined(WIN32) && !defined(__CYGWIN__) && !defined(__WATCOMC__)
 // Visual C++ 2005 incorrectly displays a warning about the use of POSIX APIs
@@ -281,43 +281,11 @@ void Fl::get_system_colors()
 
 #else						// --- X11 ---
 
-// Read colors that KDE writes to the xrdb database.
-
-// XGetDefault does not do the expected thing: it does not like
-// periods in either word. Therefore it cannot match class.Text.background.
-// However *.Text.background is matched by pretending the program is "Text".
-// But this will also match *.background if there is no *.Text.background
-// entry, requiring users to put in both (unless they want the text fields
-// the same color as the windows).
-
-static void
-getsyscolor(const char *key1, const char* key2, const char *arg, const char *defarg, void (*func)(uchar,uchar,uchar))
-{
-  if (!arg) {
-    arg = XGetDefault(fl_display, key1, key2);
-    if (!arg) arg = defarg;
-  }
-  XColor x;
-  if (!XParseColor(fl_display, fl_colormap, arg, &x))
-    Fl::error("Unknown color: %s", arg);
-  else
-    func(x.red>>8, x.green>>8, x.blue>>8);
-}
 
 void Fl::get_system_colors()
 {
   fl_open_display();
-  if (mq_use_qt_style()) {   // fltk-made-qt: Qt's palette
-    fmq_qt_colors();
-    return;
-  }
-  const char* key1 = 0;
-  if (Fl::first_window()) key1 = Fl::first_window()->xclass();
-  if (!key1) key1 = "fltk";
-  if (!fl_bg2_set) getsyscolor("Text","background",	fl_bg2,	"#ffffff", Fl::background2);
-  if (!fl_fg_set) getsyscolor(key1,  "foreground",	fl_fg,	"#000000", Fl::foreground);
-  if (!fl_bg_set) getsyscolor(key1,  "background",	fl_bg,	"#c0c0c0", Fl::background);
-  getsyscolor("Text", "selectBackground", 0, "#000080", set_selection_color);
+  fmq_qt_colors();   // fltk-made-qt: Qt's palette
 }
 
 #endif					// --- WIN32 | APPLE | X11 ---
@@ -497,34 +465,13 @@ int Fl::reload_scheme() {
 
     // Use slightly thinner scrollbars...
     Fl::scrollbar_size(15);
-  } else if (mq_use_qt_style()) {
+  } else {
     // fltk-made-qt: Qt's look
     if (scheme_bg_) {
       delete scheme_bg_;
       scheme_bg_ = (Fl_Image *)0;
     }
     fmq_qt_boxtypes();
-    Fl::scrollbar_size(16);
-  } else {
-    // Use the standard FLTK look-n-feel...
-    if (scheme_bg_) {
-      delete scheme_bg_;
-      scheme_bg_ = (Fl_Image *)0;
-    }
-
-    set_boxtype(FL_UP_FRAME,        fl_up_frame, D1, D1, D2, D2);
-    set_boxtype(FL_DOWN_FRAME,      fl_down_frame, D1, D1, D2, D2);
-    set_boxtype(FL_THIN_UP_FRAME,   fl_thin_up_frame, 1, 1, 2, 2);
-    set_boxtype(FL_THIN_DOWN_FRAME, fl_thin_down_frame, 1, 1, 2, 2);
-
-    set_boxtype(FL_UP_BOX,          fl_up_box, D1, D1, D2, D2);
-    set_boxtype(FL_DOWN_BOX,        fl_down_box, D1, D1, D2, D2);
-    set_boxtype(FL_THIN_UP_BOX,     fl_thin_up_box, 1, 1, 2, 2);
-    set_boxtype(FL_THIN_DOWN_BOX,   fl_thin_down_box, 1, 1, 2, 2);
-    set_boxtype(_FL_ROUND_UP_BOX,   fl_round_up_box, 3, 3, 6, 6);
-    set_boxtype(_FL_ROUND_DOWN_BOX, fl_round_down_box, 3, 3, 6, 6);
-
-    // Use standard size scrollbars...
     Fl::scrollbar_size(16);
   }
 

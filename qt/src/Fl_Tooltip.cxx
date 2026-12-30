@@ -41,40 +41,7 @@ int		Fl_Tooltip::wrap_width_    = 400;
 
 static const char* tip;
 
-// FIXME: this should be a static class variable: Fl_Tooltip::draw_symbols_
-static const int draw_symbols_ = 1; // 1 = draw @-symbols in tooltips, 0 = no
-
-/**
-    This widget creates a tooltip box window, with no caption.
-*/
-class Fl_TooltipBox : public Fl_Menu_Window {
-public:
-  /** Creates the box window */
-  Fl_TooltipBox() : Fl_Menu_Window(0, 0) {
-    set_override();
-    set_tooltip_window();
-    end();
-  }
-  void draw();
-  void layout();
-  /** Shows the tooltip windows only if a tooltip text is available. */
-  void show() {
-    if (!tip) return;
-    
-    Fl_Menu_Window::show();
-  }
-
-  int handle(int e) {
-    if (e == FL_PUSH || e == FL_KEYDOWN) {
-      hide();
-      return 1;
-    }
-    return Fl_Menu_Window::handle(e);
-  }
-};
-
 Fl_Widget* Fl_Tooltip::widget_ = 0;
-static Fl_TooltipBox *window = 0;
 
 // fltk-made-qt: tooltips shown as Qt's (motif-on-qt's mq_tooltips.h); FLTK
 // keeps its timing. fmq_shown: the Qt tooltip is up.
@@ -88,49 +55,11 @@ static int Y,H;
 // returns the unique tooltip window
 Fl_Window *Fl_Tooltip::current_window(void)
 {
-  return (Fl_Window*)window;
+  return 0;   // fltk-made-qt: Qt's tooltip is no FLTK window
 }
 #endif
 
-void Fl_TooltipBox::layout() {
-  fl_font(Fl_Tooltip::font(), Fl_Tooltip::size());
-  int ww = Fl_Tooltip::wrap_width();
-  int hh = 0;
-  fl_measure(tip, ww, hh, draw_symbols_);
-  ww += (Fl_Tooltip::margin_width() * 2);
-  hh += (Fl_Tooltip::margin_height() * 2);
 
-  // find position on the screen of the widget:
-  int ox = Fl::event_x_root();
-  int oy = Y + H+2;
-  for (Fl_Widget* p = Fl_Tooltip::current(); p; p = p->window()) {
-    oy += p->y();
-  }
-  int scr_x, scr_y, scr_w, scr_h;
-  Fl::screen_xywh(scr_x, scr_y, scr_w, scr_h);
-  if (ox+ww > scr_x+scr_w) ox = scr_x+scr_w - ww;
-  if (ox < scr_x) ox = scr_x;
-  if (H > 30) {
-    oy = Fl::event_y_root()+13;
-    if (oy+hh > scr_y+scr_h) oy -= 23+hh;
-  } else {
-    if (oy+hh > scr_y+scr_h) oy -= (4+hh+H);
-  }
-  if (oy < scr_y) oy = scr_y;
-
-  resize(ox, oy, ww, hh);
-}
-
-void Fl_TooltipBox::draw() {
-  draw_box(FL_BORDER_BOX, 0, 0, w(), h(), Fl_Tooltip::color());
-  fl_color(Fl_Tooltip::textcolor());
-  fl_font(Fl_Tooltip::font(), Fl_Tooltip::size());
-  int X = Fl_Tooltip::margin_width();
-  int Y = Fl_Tooltip::margin_height();
-  int W = w() - (Fl_Tooltip::margin_width()*2);
-  int H = h() - (Fl_Tooltip::margin_height()*2);
-  fl_draw(tip, X, Y, W, H, Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_WRAP), 0, draw_symbols_);
-}
 
 static char recent_tooltip;
 
@@ -162,29 +91,16 @@ static void tooltip_timeout(void*) {
   recursion = 1;
   if (!top_win_iconified_()) {   // no tooltip if top win iconified (STR #3157)
     if (!tip || !*tip) {
-      { fmq_hide(); if (window) window->hide(); }
+      fmq_hide();
     } else {
       int condition = 1;
 #if !(defined(__APPLE__) || defined(WIN32))
       condition = (Fl::grab() == NULL);
 #endif
       if ( condition ) {
-	if (mq_use_qt_tooltips()) {	// fltk-made-qt: Qt's tooltip at the pointer
-	  mq_tooltip_show(fl_display, Fl::event_x_root(), Fl::event_y_root(), tip);
-	  fmq_shown = 1;
-	  Fl::remove_timeout(recent_timeout);
-	  recent_tooltip = 1;
-	  recursion = 0;
-	  return;
-	}
-	if (!window) window = new Fl_TooltipBox;
-	// this cast bypasses the normal Fl_Window label() code:
-	((Fl_Widget*)window)->label(tip);
-	window->layout();
-	window->redraw();
-	// printf("tooltip_timeout: Showing window %p with tooltip \"%s\"...\n",
-	//        window, tip ? tip : "(null)");
-	window->show();
+	// fltk-made-qt: Qt's tooltip at the pointer
+	mq_tooltip_show(fl_display, Fl::event_x_root(), Fl::event_y_root(), tip);
+	fmq_shown = 1;
       }
     }
   }
@@ -206,15 +122,7 @@ static void tooltip_timeout(void*) {
 void Fl_Tooltip::enter_(Fl_Widget* w) {
 #ifdef DEBUG
   printf("Fl_Tooltip::enter_(w=%p)\n", w);
-  printf("    window=%p\n", window);
 #endif // DEBUG
-  if (w && w->as_window() && ((Fl_Window*)w)->tooltip_window()) {
-    // Fix STR #2650: if there's no better place for a tooltip window, don't move it.
-    int oldx = w->x();
-    int oldy = w->y();
-    ((Fl_TooltipBox*)w)->layout();
-    if (w->x() == oldx && w->y() == oldy) return;
-  }
   // find the enclosing group with a tooltip:
   Fl_Widget* tw = w;
   for (;;) {
@@ -254,14 +162,14 @@ void Fl_Tooltip::current(Fl_Widget* w) {
 void Fl_Tooltip::exit_(Fl_Widget *w) {
 #ifdef DEBUG
   printf("Fl_Tooltip::exit_(w=%p)\n", w);
-  printf("    widget=%p, window=%p\n", widget_, window);
+  printf("    widget=%p\n", widget_);
 #endif // DEBUG
 
-  if (!widget_ || (w && w == window)) return;
+  if (!widget_) return;
   widget_ = 0;
   Fl::remove_timeout(tooltip_timeout);
   Fl::remove_timeout(recent_timeout);
-  { fmq_hide(); if (window && window->visible()) window->hide(); }
+  fmq_hide();
   if (recent_tooltip) {
     if (Fl::event_state() & FL_BUTTONS) recent_tooltip = 0;
     else Fl::add_timeout(Fl_Tooltip::hoverdelay(), recent_timeout);
@@ -291,7 +199,7 @@ void Fl_Tooltip::enter_area(Fl_Widget* wid, int x,int y,int w,int h, const char*
 #ifdef DEBUG
   printf("Fl_Tooltip::enter_area(wid=%p, x=%d, y=%d, w=%d, h=%d, t=\"%s\")\n",
          wid, x, y, w, h, t ? t : "(null)");
-  printf("    recursion=%d, window=%p\n", recursion, window);
+  printf("    recursion=%d\n", recursion);
 #endif // DEBUG
 
   if (recursion) return;
@@ -307,23 +215,22 @@ void Fl_Tooltip::enter_area(Fl_Widget* wid, int x,int y,int w,int h, const char*
   widget_ = wid; Y = y; H = h; tip = t;
   // popup the tooltip immediately if it was recently up:
   if (recent_tooltip) {
-    { fmq_hide(); if (window) window->hide(); }
+    fmq_hide();
     Fl::add_timeout(Fl_Tooltip::hoverdelay(), tooltip_timeout);
   } else if (Fl_Tooltip::delay() < .1) {
 #ifdef WIN32
     // possible fix for the Windows titlebar, it seems to want the
     // window to be destroyed, moving it messes up the parenting:
-    { fmq_hide(); if (window && window->visible()) window->hide(); }
+    fmq_hide();
 #endif // WIN32
     tooltip_timeout(0);
   } else {
-    { fmq_hide(); if (window && window->visible()) window->hide(); }
+    fmq_hide();
     Fl::add_timeout(Fl_Tooltip::delay(), tooltip_timeout);
   }
 
 #ifdef DEBUG
-  printf("    tip=\"%s\", window->shown()=%d\n", tip ? tip : "(null)",
-         window ? window->shown() : 0);
+  printf("    tip=\"%s\"\n", tip ? tip : "(null)");
 #endif // DEBUG
 }
 

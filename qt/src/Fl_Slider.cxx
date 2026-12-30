@@ -34,7 +34,7 @@
 
 static int fmq_qt_slider(Fl_Slider* s) {
   int t = s->type() & 7;
-  return !Fl::scheme() && mq_use_qt_style() && fl_gc && fl_window &&
+  return !Fl::scheme() && fl_gc && fl_window &&
          (t == FL_VERT_SLIDER || t == FL_HOR_SLIDER || t == FL_VERT_NICE_SLIDER || t == FL_HOR_NICE_SLIDER);
 }
 

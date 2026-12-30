@@ -35,7 +35,7 @@
 #include <mq_style.h>
 
 static int fmq_indicator(Fl_Widget* w, int kind, int on, int X, int Y, int W) {
-  if (Fl::scheme() || !mq_use_qt_style() || !fl_gc || !fl_window) return 0;
+  if (Fl::scheme() || !fl_gc || !fl_window) return 0;
   int state = (on ? MQ_STYLE_ON : 0) | (w->active_r() ? 0 : MQ_STYLE_DISABLED)
             | (Fl::pushed() == w ? MQ_STYLE_SUNKEN : 0) | (Fl::focus() == w ? MQ_STYLE_FOCUS : 0);
   if (Fl::belowmouse() == w) state |= MQ_STYLE_HOVER;
