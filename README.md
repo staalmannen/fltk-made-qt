@@ -85,8 +85,9 @@ copy at build time), without touching `fltk/` or the programs:
   not a dotted box (`qt/src/Fl_Widget.cxx`). Dials are Qt dials, the
   fill dial excepted (`qt/src/Fl_Dial.cxx`), and Fl_Tree's default +/-
   icons are Qt's branch arrows (`qt/src/Fl_Tree_Item.cxx`,
-  `Fl_Tree_Prefs.cxx`; icons a program sets stay). Fl_Spinner stays FLTK's (it is all in a
-  header programs compile). Colours a program sets on a widget are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
+  `Fl_Tree_Prefs.cxx`; icons a program sets stay). Fl_Spinner's buttons show Qt's
+  arrows (its constructor is in `qt/src/Fl_Group.cxx`, which gives them a
+  label type of ours in FLTK's last slot, 15). Colours a program sets on a widget are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's; `MOTIFQT_TOOLKIT_LOOK=1` brings FLTK's own look
   back.
 
