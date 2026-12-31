@@ -36,8 +36,8 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   their arrows, Fl_Widget.cxx the focus frame, Fl_Dial.cxx dials,
   Fl_Tree_Item/Fl_Tree_Prefs.cxx tree expanders, Fl_Group.cxx Fl_Spinner's
   arrows (label type 15), Fl_Check_Browser.cxx its check boxes,
-  Fl_Return_Button.cxx a Qt default button, Fl_Input.cxx single-line
-  fields as Qt line edits (mq_widgets.h; Fl_Input_.cxx's destructor drops
+  Fl_Return_Button.cxx a Qt default button, Fl_Input.cxx text
+  fields as Qt line edits (multi-line: plain text edits) (mq_widgets.h; Fl_Input_.cxx's destructor drops
   them). Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)

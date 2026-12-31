@@ -100,7 +100,9 @@ copy at build time), without touching `fltk/` or the programs:
   values and cursor positions the program sets show, Tab, Return and
   shortcuts reach FLTK, and FLTK's focus, deactivation, hiding, tabs and
   scrolling move the Qt field along. Int and float inputs refuse what
-  cannot make a number. Multiline inputs stay FLTK's. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
+  cannot make a number. Multiline inputs and outputs are Qt plain text
+  edits the same way (wrapping with `FL_INPUT_WRAP`, Tab typing a tab
+  when the program turns `tab_nav` off). A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's.
 
 FLTK's own common dialogs, file and colour choosers, menu windows and

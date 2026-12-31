@@ -38,7 +38,8 @@
 #include <FL/Fl_Multiline_Output.H>
 #include <FL/Fl_Secret_Input.H>
 
-// fltk-made-qt: single-line fields are Qt line edits (motif-on-qt's
+// fltk-made-qt: text fields are Qt line edits and multi-line ones Qt plain
+// text edits (motif-on-qt's
 // mq_widgets.h) laid over the field in the default scheme. FLTK keeps the
 // widget, its value, position and callbacks; Qt draws and edits the text.
 // What the user types comes back as a ClientMessage (a system handler),
@@ -54,6 +55,7 @@ struct FmqEdit {
   MqLineEdit *e;
   std::string text;     // the value last given to, or taken from, Qt
   int pos, mark;
+  bool multi;           // a multi-line Qt field
 };
 std::map<const Fl_Input_ *, FmqEdit> fmq_edits;
 std::map<long, Fl_Input *> fmq_by_id;
@@ -61,7 +63,8 @@ std::map<long, Fl_Input *> fmq_by_id;
 bool fmq_qt_input(Fl_Input *in) {
   if (Fl::scheme() || !in->window() || !fl_xid(in->window())) return false;
   switch (in->input_type()) {
-    case FL_NORMAL_INPUT: case FL_FLOAT_INPUT: case FL_INT_INPUT: case FL_SECRET_INPUT: return true;
+    case FL_NORMAL_INPUT: case FL_FLOAT_INPUT: case FL_INT_INPUT: case FL_SECRET_INPUT:
+    case FL_MULTILINE_INPUT: return true;
   }
   return false;
 }
@@ -160,7 +163,8 @@ bool fmq_draw(Fl_Input *in) {
     return false;
   }
   Window xid = fl_xid(in->window());
-  if (it != fmq_edits.end() && mq_line_edit_parent(it->second.e) != xid) {   // a new X window
+  bool multi = in->input_type() == FL_MULTILINE_INPUT;
+  if (it != fmq_edits.end() && (mq_line_edit_parent(it->second.e) != xid || it->second.multi != multi)) {   // a new X window
     fmq_forget(in);
     it = fmq_edits.end();
   }
@@ -171,10 +175,11 @@ bool fmq_draw(Fl_Input *in) {
       Fl::add_system_handler(fmq_event, 0);
       Fl::add_check(fmq_check);
     }
-    MqLineEdit *e = mq_line_edit_new(fl_display, xid);
+    MqLineEdit *e = multi ? mq_text_edit_new(fl_display, xid) : mq_line_edit_new(fl_display, xid);
     if (!e) return false;
     FmqEdit d;
     d.e = e;
+    d.multi = multi;
     d.text = "\x01";   // differs from any value: set below
     d.pos = d.mark = -1;
     it = fmq_edits.insert(std::make_pair((const Fl_Input_ *)in, d)).first;
@@ -191,6 +196,8 @@ bool fmq_draw(Fl_Input *in) {
   if (b == FL_NO_BOX || b == FL_FLAT_BOX) flags |= MQ_EDIT_NO_FRAME;
   Fl_Font f = in->textfont();
   if (f >= FL_COURIER && f <= FL_COURIER_BOLD_ITALIC) flags |= MQ_EDIT_MONOSPACE;
+  if (multi && in->wrap()) flags |= MQ_EDIT_WRAP;
+  if (multi && !in->tab_nav()) flags |= MQ_EDIT_TABS;
   mq_line_edit_set_flags(d.e, flags);
   mq_line_edit_set_font_size(d.e, in->textsize() != FL_NORMAL_SIZE ? in->textsize() : 0);
   mq_line_edit_set_colors(d.e, in->textcolor() != FL_FOREGROUND_COLOR ? fmq_rgb(in->textcolor()) : -1,
