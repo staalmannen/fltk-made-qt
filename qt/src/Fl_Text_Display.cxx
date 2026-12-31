@@ -44,6 +44,7 @@
 #include <FL/Fl_Text_Editor.H>
 #include <mq_widgets.h>
 #include <map>
+#include <set>
 #include <string>
 
 namespace {
@@ -54,8 +55,17 @@ struct FmqText {
   int cursor, anchor;   // the cursor and anchor Qt shows
   bool pulling;         // taking Qt's state: not a change to show
 };
-std::map<const Fl_Text_Display *, FmqText> fmq_texts;
-std::map<long, Fl_Text_Display *> fmq_text_ids;
+std::map<const Fl_Text_Display *, FmqText> &fmq_texts = *new std::map<const Fl_Text_Display *, FmqText>;   // never destroyed: widgets go in static destructors
+// Fl_Text_Editors (their constructor adds them): no dynamic_cast, which
+// crashes on a program's subclass built without RTTI
+// (made on first use, never destroyed: editors are made and destroyed in
+// static constructors and destructors too)
+std::set<const Fl_Text_Display *> &fmq_editors_set() {
+  static std::set<const Fl_Text_Display *> *s = new std::set<const Fl_Text_Display *>;
+  return *s;
+}
+#define fmq_editors fmq_editors_set()
+std::map<long, Fl_Text_Display *> &fmq_text_ids = *new std::map<long, Fl_Text_Display *>;   // never destroyed: widgets go in static destructors
 
 void fmq_buf_cb(int, int nInserted, int nDeleted, int, const char *, void *arg) {
   std::map<const Fl_Text_Display *, FmqText>::iterator it = fmq_texts.find((Fl_Text_Display *)arg);
@@ -78,6 +88,20 @@ void fmq_forget(const Fl_Text_Display *t) {
 
 long fmq_rgb(Fl_Color c) { return (long)(Fl::get_color(c) >> 8); }
 
+// an Fl_Scroll, known by its two scroll bars (members, and its children)
+// rather than by dynamic_cast: programs built without RTTI (dillo) crash it
+Fl_Scroll *fmq_as_scroll(Fl_Widget *w) {
+  Fl_Group *g = w->as_group();
+  if (!g || g->children() < 2) return 0;
+  Fl_Scroll *s = (Fl_Scroll *)g;   // only its members' addresses are taken
+  bool v = false, h = false;
+  for (int i = 0; i < g->children(); i++) {
+    if (g->child(i) == (Fl_Widget *)&s->scrollbar) v = true;
+    if (g->child(i) == (Fl_Widget *)&s->hscrollbar) h = true;
+  }
+  return v && h ? s : 0;
+}
+
 // where it shows: all of it, less what a scroll's view cuts off
 void fmq_place(Fl_Widget *w, MqLineEdit *e) {
   if (!w->visible_r() || !w->window() || mq_line_edit_parent(e) != fl_xid(w->window())) {
@@ -88,7 +112,7 @@ void fmq_place(Fl_Widget *w, MqLineEdit *e) {
   mq_line_edit_set_geometry(e, X, Y, W, H);
   int cx = X, cy = Y, cw = W, ch = H;
   for (Fl_Widget *p = w->parent(); p && !p->as_window(); p = p->parent()) {
-    Fl_Scroll *s = dynamic_cast<Fl_Scroll *>(p);
+    Fl_Scroll *s = fmq_as_scroll(p);
     if (!s) continue;
     int sx = s->x() + Fl::box_dx(s->box()), sy = s->y() + Fl::box_dy(s->box());
     int sw = s->w() - Fl::box_dw(s->box()), sh = s->h() - Fl::box_dh(s->box());
@@ -115,7 +139,7 @@ void fmq_check(void *) {
 void fmq_pull(Fl_Text_Display *t, FmqText &d) {
   Fl_Text_Buffer *buf = t->buffer();
   if (!buf) return;
-  Fl_Text_Editor *ed = dynamic_cast<Fl_Text_Editor *>(t);
+  bool ed = fmq_editors.count(t) != 0;
   d.pulling = true;
   char *q = mq_line_edit_text(d.e);
   char *cur = buf->text();
@@ -207,7 +231,7 @@ bool fmq_text_draw(Fl_Text_Display *t, bool styled, bool wrap) {
     d.buf->add_modify_callback(fmq_buf_cb, t);
     d.pushed = d.rev - 1;
   }
-  bool editor = dynamic_cast<Fl_Text_Editor *>(t) != 0;
+  bool editor = fmq_editors.count(t) != 0;
   int flags = MQ_EDIT_REPORT_CURSOR;
   if (!editor) flags |= MQ_EDIT_READONLY;
   else flags |= MQ_EDIT_TABS;
@@ -243,7 +267,8 @@ bool fmq_text_draw(Fl_Text_Display *t, bool styled, bool wrap) {
 }
 } // namespace
 
-// for Fl_Text_Editor.cxx: whether Qt edits it, and its focus
+// for Fl_Text_Editor.cxx: it is an editor; whether Qt edits it, and its focus
+void fmq_text_is_editor(const Fl_Text_Display *t) { fmq_editors.insert(t); }
 bool fmq_text_active(const Fl_Text_Display *t) {
   std::map<const Fl_Text_Display *, FmqText>::iterator it = fmq_texts.find(t);
   return it != fmq_texts.end() && t->window() && mq_line_edit_parent(it->second.e) == fl_xid(t->window());
@@ -413,6 +438,7 @@ Fl_Text_Display::Fl_Text_Display(int X, int Y, int W, int H, const char* l)
  */
 Fl_Text_Display::~Fl_Text_Display() {
   fmq_forget(this);   // fltk-made-qt
+  fmq_editors.erase(this);
   if (scroll_direction) {
     Fl::remove_timeout(scroll_timer_cb, this);
     scroll_direction = 0;

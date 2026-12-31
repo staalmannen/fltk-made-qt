@@ -54,3 +54,11 @@
 - An Fl_Text_Display's buffer can be shared or swapped: keep our modify
   callback on the buffer it was added to, and take it off in `buffer()`
   before the old buffer can go away.
+
+- Programs are built with -fno-rtti (dillo): never dynamic_cast or typeid
+  a widget or image a program may have made, even inside our overlays.
+  Fl_Scroll is known by its scroll bar members, Fl_Text_Editor by its
+  constructor registering it, RGB images and pixmaps by count() and d().
+  tests/nortti.cxx is built that way.
+- Our registries of widgets must outlive static destructors (a program's
+  static window is destroyed after them): allocate them, never destroy.

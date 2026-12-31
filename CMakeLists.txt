@@ -184,6 +184,13 @@ target_include_directories (textedit PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
 target_link_libraries (textedit PRIVATE ${FLTK_LIBS})
 add_test (NAME textedit COMMAND textedit)
 set_tests_properties (textedit PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+add_executable (nortti tests/nortti.cxx)
+add_dependencies (nortti fltk)
+target_compile_options (nortti PRIVATE -fno-rtti)
+target_include_directories (nortti PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
+target_link_libraries (nortti PRIVATE ${FLTK_LIBS})
+add_test (NAME nortti COMMAND nortti)
+set_tests_properties (nortti PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # fluid and FLTK's test programs start, draw and quit headless
 set (SMOKE fluid/fluid)

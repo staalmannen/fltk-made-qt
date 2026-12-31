@@ -44,7 +44,7 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,
-  `tests/tooltips.cxx`, `tests/look.cxx`, `tests/inputs.cxx`, `tests/textedit.cxx` FLTK's
+  `tests/tooltips.cxx`, `tests/look.cxx`, `tests/inputs.cxx`, `tests/textedit.cxx`, `tests/nortti.cxx` (built with -fno-rtti, as dillo) FLTK's
   dialog, menu, tooltip, look and text field API on Qt's
 - `tests/drawing.cxx` our check through FLTK's API; smoke tests run fluid
   and FLTK's test programs headless

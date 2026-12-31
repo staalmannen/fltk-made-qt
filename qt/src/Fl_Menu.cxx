@@ -278,13 +278,12 @@ static void fmq_label_parts(const char *l, int type, std::string& text, Fl_Image
 
 static void fmq_set_icon(MqMenu *qm, int id, Fl_Image *img) {
   if (!img || img->w() <= 0 || img->h() <= 0) return;
-  Fl_RGB_Image *rgb = dynamic_cast<Fl_RGB_Image*>(img);
-  Fl_RGB_Image *made = 0;
-  if (!rgb) {
-    Fl_Pixmap *pm = dynamic_cast<Fl_Pixmap*>(img);
-    if (!pm) return;
-    rgb = made = new Fl_RGB_Image(pm);
-  }
+  // no dynamic_cast: programs built without RTTI (dillo) have images too.
+  // An RGB image has one data block and a depth; a pixmap its XPM lines.
+  Fl_RGB_Image *rgb = 0, *made = 0;
+  if (img->count() == 1 && img->d() >= 1) rgb = (Fl_RGB_Image *)img;
+  else if (img->count() > 1) rgb = made = new Fl_RGB_Image((Fl_Pixmap *)img);
+  else return;
   int w = rgb->w(), h = rgb->h(), d = rgb->d(), ld = rgb->ld() ? rgb->ld() : w * d;
   const uchar *px = rgb->count() ? (const uchar*)rgb->data()[0] : 0;
   if (px && d >= 1) {

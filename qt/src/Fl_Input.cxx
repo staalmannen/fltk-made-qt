@@ -57,8 +57,8 @@ struct FmqEdit {
   int pos, mark;
   bool multi;           // a multi-line Qt field
 };
-std::map<const Fl_Input_ *, FmqEdit> fmq_edits;
-std::map<long, Fl_Input *> fmq_by_id;
+std::map<const Fl_Input_ *, FmqEdit> &fmq_edits = *new std::map<const Fl_Input_ *, FmqEdit>;   // never destroyed: widgets go in static destructors
+std::map<long, Fl_Input *> &fmq_by_id = *new std::map<long, Fl_Input *>;   // never destroyed: widgets go in static destructors
 
 bool fmq_qt_input(Fl_Input *in) {
   if (Fl::scheme() || !in->window() || !fl_xid(in->window())) return false;
@@ -82,6 +82,20 @@ void fmq_forget(const Fl_Input_ *in) {
   fmq_edits.erase(it);
 }
 
+// an Fl_Scroll, known by its two scroll bars (members, and its children)
+// rather than by dynamic_cast: programs built without RTTI (dillo) crash it
+Fl_Scroll *fmq_as_scroll(Fl_Widget *w) {
+  Fl_Group *g = w->as_group();
+  if (!g || g->children() < 2) return 0;
+  Fl_Scroll *s = (Fl_Scroll *)g;   // only its members' addresses are taken
+  bool v = false, h = false;
+  for (int i = 0; i < g->children(); i++) {
+    if (g->child(i) == (Fl_Widget *)&s->scrollbar) v = true;
+    if (g->child(i) == (Fl_Widget *)&s->hscrollbar) h = true;
+  }
+  return v && h ? s : 0;
+}
+
 // where the field shows: all of it, less what a scroll's view cuts off
 void fmq_place(Fl_Input *in, FmqEdit &d) {
   if (!in->visible_r() || !in->window() || mq_line_edit_parent(d.e) != fl_xid(in->window())) {
@@ -92,7 +106,7 @@ void fmq_place(Fl_Input *in, FmqEdit &d) {
   mq_line_edit_set_geometry(d.e, X, Y, W, H);
   int cx = X, cy = Y, cw = W, ch = H;
   for (Fl_Widget *p = in->parent(); p && !p->as_window(); p = p->parent()) {
-    Fl_Scroll *s = dynamic_cast<Fl_Scroll *>(p);
+    Fl_Scroll *s = fmq_as_scroll(p);
     if (!s) continue;
     // (Fl_Scroll::bbox is protected) the inside of its box, less its scroll bars
     int sx = s->x() + Fl::box_dx(s->box()), sy = s->y() + Fl::box_dy(s->box());

@@ -68,8 +68,14 @@ key\modifier   plain  Ctrl   Alt  Meta
 */
 
 /**  The constructor creates a new text editor widget.*/
+// fltk-made-qt: Qt edits unstyled editors (qt/src/Fl_Text_Display.cxx)
+bool fmq_text_active(const Fl_Text_Display *t);
+void fmq_text_is_editor(const Fl_Text_Display *t);
+void fmq_text_focus(const Fl_Text_Display *t, bool in);
+
 Fl_Text_Editor::Fl_Text_Editor(int X, int Y, int W, int H,  const char* l)
     : Fl_Text_Display(X, Y, W, H, l) {
+  fmq_text_is_editor(this);   // fltk-made-qt
   mCursorOn = 1;
   insert_mode_ = 1;
   key_bindings = 0;
@@ -671,9 +677,6 @@ void Fl_Text_Editor::maybe_do_callback() {
   if (changed() || (when()&FL_WHEN_NOT_CHANGED)) do_callback();
 }
 
-// fltk-made-qt: Qt edits unstyled editors (qt/src/Fl_Text_Display.cxx)
-bool fmq_text_active(const Fl_Text_Display *t);
-void fmq_text_focus(const Fl_Text_Display *t, bool in);
 
 int Fl_Text_Editor::handle(int event) {
   static int dndCursorPos;
