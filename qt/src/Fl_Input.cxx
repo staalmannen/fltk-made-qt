@@ -127,7 +127,7 @@ int fmq_event(void *event, void *) {
   XEvent *xe = (XEvent *)event;
   if (xe->type != ClientMessage || xe->xclient.message_type != mq_widget_message_atom(fl_display)) return 0;
   std::map<long, Fl_Input *>::iterator it = fmq_by_id.find(xe->xclient.data.l[0]);
-  if (it == fmq_by_id.end()) return 1;
+  if (it == fmq_by_id.end()) return 0;   // another widget's (Fl_Text_Display.cxx)
   Fl_Input *in = it->second;
   FmqEdit &d = fmq_edits[in];
   switch (xe->xclient.data.l[1]) {

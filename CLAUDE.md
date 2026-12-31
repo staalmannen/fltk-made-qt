@@ -38,11 +38,13 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   arrows (label type 15), Fl_Check_Browser.cxx its check boxes,
   Fl_Return_Button.cxx a Qt default button, Fl_Input.cxx text
   fields as Qt line edits (multi-line: plain text edits) (mq_widgets.h; Fl_Input_.cxx's destructor drops
-  them). Start each
+  them), Fl_Text_Display.cxx unstyled text displays and editors as Qt plain
+  text edits (the buffer stays the model; Fl_Text_Editor.cxx passes keys and
+  focus to Qt). Each system handler answers only its own fields' messages. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,
-  `tests/tooltips.cxx`, `tests/look.cxx`, `tests/inputs.cxx` FLTK's
+  `tests/tooltips.cxx`, `tests/look.cxx`, `tests/inputs.cxx`, `tests/textedit.cxx` FLTK's
   dialog, menu, tooltip, look and text field API on Qt's
 - `tests/drawing.cxx` our check through FLTK's API; smoke tests run fluid
   and FLTK's test programs headless

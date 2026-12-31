@@ -104,6 +104,15 @@ copy at build time), without touching `fltk/` or the programs:
   edits the same way (wrapping with `FL_INPUT_WRAP`, Tab typing a tab
   when the program turns `tab_nav` off). A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's.
+- **Text editors**: Fl_Text_Editor and Fl_Text_Display without syntax
+  colours are Qt plain text edits (`qt/src/Fl_Text_Display.cxx`). FLTK
+  keeps its Fl_Text_Buffer, cursor and selection: what is typed becomes
+  buffer inserts and removes (modify callbacks run, the callback runs as
+  for FLTK's typing), Qt's cursor and selection become FLTK's, and the
+  program's buffer changes show. Displays are read-only; keys Qt leaves
+  alone (Ctrl+S ...) reach FLTK's shortcuts. Styled text
+  (`highlight_data`, as in the editor demo and fluid's code editor) and
+  line numbers stay FLTK's.
 
 FLTK's own common dialogs, file and colour choosers, menu windows and
 tooltip window are no longer built; the classes a program uses directly

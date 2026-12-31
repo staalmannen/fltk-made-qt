@@ -178,6 +178,12 @@ target_include_directories (inputs PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
 target_link_libraries (inputs PRIVATE ${FLTK_LIBS})
 add_test (NAME inputs COMMAND inputs)
 set_tests_properties (inputs PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+add_executable (textedit tests/textedit.cxx)
+add_dependencies (textedit fltk)
+target_include_directories (textedit PRIVATE "${FLTK_SRC}" "${MQ_INCLUDEDIR}")
+target_link_libraries (textedit PRIVATE ${FLTK_LIBS})
+add_test (NAME textedit COMMAND textedit)
+set_tests_properties (textedit PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # fluid and FLTK's test programs start, draw and quit headless
 set (SMOKE fluid/fluid)

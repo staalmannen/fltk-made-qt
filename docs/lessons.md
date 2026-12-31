@@ -47,3 +47,10 @@
 - Scripted keys sent back to back are all handled by Qt before FLTK reads
   the first: put a short wait after a Tab, or the next key lands in the
   field Tab is leaving.
+
+- Two overlays (Fl_Input.cxx, Fl_Text_Display.cxx) read mq_widgets.h's
+  ClientMessages through `Fl::add_system_handler`: each must return 0 for
+  ids it does not know, or the other never sees its fields' messages.
+- An Fl_Text_Display's buffer can be shared or swapped: keep our modify
+  callback on the buffer it was added to, and take it off in `buffer()`
+  before the old buffer can go away.
