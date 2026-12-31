@@ -59,6 +59,11 @@
   a widget or image a program may have made, even inside our overlays.
   Fl_Scroll is known by its scroll bar members, Fl_Text_Editor by its
   constructor registering it, RGB images and pixmaps by count() and d().
-  tests/nortti.cxx is built that way.
+  tests/nortti.cxx is built that way. An exact class (Fl_Browser, not a
+  subclass that draws its own items) is told by comparing the object's
+  vtable pointer with that of an instance made once.
+- Fl_Browser::displayed(line) means scrolled into view; visible(line) is
+  the one hidden lines answer 0 to. Fl_Browser_::handle() selects nothing
+  until update_top() has run (draw() runs it).
 - Our registries of widgets must outlive static destructors (a program's
   static window is destroyed after them): allocate them, never destroy.

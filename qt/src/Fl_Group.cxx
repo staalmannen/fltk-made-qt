@@ -466,7 +466,10 @@ void Fl_Group::clear() {
   child widgets \e \b before destroying the group - otherwise the child
   widgets' destructors would be called twice!
 */
+void fmq_browser_forget(const Fl_Group *);   // fltk-made-qt: Fl_Browser_.cxx
+
 Fl_Group::~Fl_Group() {
+  fmq_browser_forget(this);   // fltk-made-qt: a browser's Qt list
   clear();
 }
 

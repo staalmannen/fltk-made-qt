@@ -90,6 +90,16 @@ copy at build time), without touching `fltk/` or the programs:
   Fl_Return_Button is Qt's default button, without the return arrow
   (`qt/src/Fl_Return_Button.cxx`), and Fl_Tree's current item has Qt's
   focus frame. Colours a program sets on a widget are kept.
+- **List boxes**: Fl_Browser, Fl_Hold_Browser, Fl_Select_Browser and
+  Fl_Multi_Browser are Qt list views (`qt/src/Fl_Browser_.cxx`, with
+  motif-on-qt's `mq_widgets.h`). FLTK keeps the lines, their selection and
+  the top line; the list shows them as Fl_Browser formats them (the `@`
+  codes: bold, italic, fixed, sizes, colours, centred, right, underlined,
+  separators, inactive lines; hidden lines left out) with Qt's scroll bars.
+  A click is replayed through FLTK's own event handling, so `when()`,
+  Shift and Ctrl selection, drags, double clicks (`Fl::event_clicks()`)
+  and callbacks are FLTK's. Browsers that draw differently stay FLTK's:
+  subclasses (Fl_File_Browser, programs' own), columns and icons.
 - **Text fields**: single-line inputs (Fl_Input, Fl_Int_Input,
   Fl_Float_Input, Fl_Secret_Input, Fl_Output, and those inside
   Fl_Value_Input, Fl_Spinner and Fl_Input_Choice) are real Qt line edits
