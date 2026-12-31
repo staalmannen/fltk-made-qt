@@ -89,7 +89,18 @@ copy at build time), without touching `fltk/` or the programs:
   items have Qt check boxes (`qt/src/Fl_Check_Browser.cxx`).
   Fl_Return_Button is Qt's default button, without the return arrow
   (`qt/src/Fl_Return_Button.cxx`), and Fl_Tree's current item has Qt's
-  focus frame. Colours a program sets on a widget are kept. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
+  focus frame. Colours a program sets on a widget are kept.
+- **Text fields**: single-line inputs (Fl_Input, Fl_Int_Input,
+  Fl_Float_Input, Fl_Secret_Input, Fl_Output, and those inside
+  Fl_Value_Input, Fl_Spinner and Fl_Input_Choice) are real Qt line edits
+  laid over the widget (`qt/src/Fl_Input.cxx`, with motif-on-qt's
+  `mq_widgets.h`): Qt's editing, selection, clipboard, undo, context menu
+  and input methods. FLTK keeps the widget: what is typed sets its value
+  and runs its callback as FLTK's own editing does (`when()` honoured),
+  values and cursor positions the program sets show, Tab, Return and
+  shortcuts reach FLTK, and FLTK's focus, deactivation, hiding, tabs and
+  scrolling move the Qt field along. Int and float inputs refuse what
+  cannot make a number. Multiline inputs stay FLTK's. A scheme the program or `FLTK_SCHEME` picks (plastic, gtk+,
   gleam) stays FLTK's.
 
 FLTK's own common dialogs, file and colour choosers, menu windows and

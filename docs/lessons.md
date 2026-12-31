@@ -39,3 +39,11 @@
   same pixel size, a little heavier and sometimes a pixel taller.
 - Offscreen, a window counts as active, so a widget may show its keyboard
   focus box where the Xvfb run (no window manager) shows none.
+- A Qt widget over an FLTK widget (text fields) gets the keys while it has
+  Qt's focus; FLTK must not see a FocusOut for that (motif-on-qt keeps the
+  X window focused), and FLTK's focus changes must move Qt's focus back
+  (FL_FOCUS/FL_UNFOCUS). Scrolling and hiding parents move a widget
+  without drawing it: an Fl::add_check places the Qt fields every loop.
+- Scripted keys sent back to back are all handled by Qt before FLTK reads
+  the first: put a short wait after a Tab, or the next key lands in the
+  field Tab is leaving.
