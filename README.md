@@ -100,6 +100,15 @@ copy at build time), without touching `fltk/` or the programs:
   Shift and Ctrl selection, drags, double clicks (`Fl::event_clicks()`)
   and callbacks are FLTK's. Browsers that draw differently stay FLTK's:
   subclasses (Fl_File_Browser, programs' own), columns and icons.
+- **Trees**: a plain Fl_Tree is a Qt tree view (`qt/src/Fl_Tree.cxx`,
+  with `mq_widgets.h`'s MqTree). FLTK keeps the items, which are open and
+  which selected; the view shows the open items' children, bold and italic
+  labels, inactive items and the items' pictures (RGB images and pixmaps).
+  A click is replayed through Fl_Tree's own event handling with the item it
+  was on, so the select modes, Shift and Ctrl, `when()` and the callback
+  reasons are FLTK's, and the arrows open and close items through FLTK.
+  Trees holding widgets, reordering by dragging (single draggable mode),
+  subclasses and other schemes stay FLTK's.
 - **Text fields**: single-line inputs (Fl_Input, Fl_Int_Input,
   Fl_Float_Input, Fl_Secret_Input, Fl_Output, and those inside
   Fl_Value_Input, Fl_Spinner and Fl_Input_Choice) are real Qt line edits

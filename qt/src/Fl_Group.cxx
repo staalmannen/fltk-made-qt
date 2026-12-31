@@ -467,9 +467,11 @@ void Fl_Group::clear() {
   widgets' destructors would be called twice!
 */
 void fmq_browser_forget(const Fl_Group *);   // fltk-made-qt: Fl_Browser_.cxx
+void fmq_tree_forget_group(const Fl_Group *);   // fltk-made-qt: Fl_Tree.cxx
 
 Fl_Group::~Fl_Group() {
   fmq_browser_forget(this);   // fltk-made-qt: a browser's Qt list
+  fmq_tree_forget_group(this);   // fltk-made-qt: a tree's Qt tree view
   clear();
 }
 

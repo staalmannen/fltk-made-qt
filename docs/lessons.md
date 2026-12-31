@@ -67,3 +67,7 @@
   until update_top() has run (draw() runs it).
 - Our registries of widgets must outlive static destructors (a program's
   static window is destroyed after them): allocate them, never destroy.
+- Fl_Tree::next_visible_item is protected in the default ABI: walk the
+  items with next() and check that every parent is open.
+- An Fl_Pixmap reports d() == 1 here; tell it from an Fl_RGB_Image by
+  count() > 1 (its XPM lines).

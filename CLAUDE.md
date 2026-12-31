@@ -42,11 +42,12 @@ real X11 build: `tools/compare.sh test/tree` (Xvfb, ImageMagick).
   text edits (the buffer stays the model; Fl_Text_Editor.cxx passes keys and
   focus to Qt), Fl_Browser_.cxx plain Fl_Browser kinds as Qt list views
   (clicks replayed through handle() with find_item() answering the row;
-  Fl_Group.cxx's destructor drops them). Each system handler answers only its own fields' messages. Start each
+  Fl_Group.cxx's destructor drops them), Fl_Tree.cxx plain trees as Qt
+  tree views (the same replay, with fmq_forced_item). Each system handler answers only its own fields' messages. Start each
   from the upstream file and mark our changes; `qt/src/fmq_qt_dialogs.h`
   is ours (make does not track it: delete the .o files after changing it)
 - `tests/filechooser.cxx`, `tests/dialogs.cxx`, `tests/menus.cxx`,
-  `tests/tooltips.cxx`, `tests/look.cxx`, `tests/inputs.cxx`, `tests/textedit.cxx`, `tests/browsers.cxx`, `tests/nortti.cxx` (built with -fno-rtti, as dillo) FLTK's
+  `tests/tooltips.cxx`, `tests/look.cxx`, `tests/inputs.cxx`, `tests/textedit.cxx`, `tests/browsers.cxx`, `tests/trees.cxx`, `tests/nortti.cxx` (built with -fno-rtti, as dillo) FLTK's
   dialog, menu, tooltip, look and text field API on Qt's
 - `tests/drawing.cxx` our check through FLTK's API; smoke tests run fluid
   and FLTK's test programs headless
